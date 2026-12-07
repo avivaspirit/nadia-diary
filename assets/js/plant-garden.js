@@ -839,11 +839,49 @@
      ======================================================================== */
 
   function loadPlants() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-    catch (e) { return []; }
+    var out = [];
+    try { out = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch (e) { out = []; }
+    if (!Array.isArray(out)) return [];
+    /* photos may be "idb:<id>" refs → displayable blob urls (cache-backed) */
+    out.forEach(function (p) { if (p && p.photos) p.photos = displayPhotos(p.photos); });
+    return out;
   }
   function savePlants(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    var clean = (data || []).map(function (p) {
+      return Object.assign({}, p, { photos: storedPhotos(p && p.photos) });
+    });
+    if (!PGStore) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); return true; }
+      catch (e) { pgNotice("This phone's little garden is full 🥺 — try the 🛟 button (bottom-left) to save a backup.", "err"); return false; }
+    }
+    var r = PGStore.save(STORAGE_KEY, clean);
+    if (!r.ok) pgNotice("This phone's little garden is full 🥺 — try the 🛟 button (bottom-left) to save a backup.", "err");
+    return r.ok;
+  }
+  /* resolve every stored photo once so displaySrc() is sync-fast afterwards */
+  function warmPhotos() {
+    var raw = [];
+    try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) {}
+    if (!PGMedia) return Promise.resolve();
+    var refs = [];
+    (raw || []).forEach(function (p) { (p && p.photos || []).forEach(function (s) { if (PGMedia.isIdb(s)) refs.push(s); }); });
+    return Promise.all(refs.map(function (r) { return PGMedia.url(r).catch(function () {}); }));
+  }
+
+  /* ---- big-storage helpers (photos live in IndexedDB; localStorage keeps refs) ---- */
+  var PGMedia = window.DiaryMedia;
+  var PGStore = window.DiaryStore;
+  /* idb:<id> → cached blob url (sync; warm after warmPhotos()) */
+  function displaySrc(src) {
+    if (!PGMedia || typeof src !== "string" || !PGMedia.isIdb(src)) return src;
+    var u = PGMedia.cachedUrl(src);
+    return u || src;
+  }
+  function displayPhotos(arr) { return (arr || []).map(displaySrc); }
+  function storedPhotos(arr) { return (arr || []).map(function (s) { return (PGMedia && typeof s === "string" && s.indexOf("blob:") === 0) ? PGMedia.refFor(s) : s; }); }
+  function pgNotice(msg, kind) {
+    try { if (window.DiaryStore && window.DiaryStore.notify) window.DiaryStore.notify(msg, kind); } catch (e) {}
   }
 
   /* ========================================================================
@@ -1087,9 +1125,17 @@
       processed++;
       if (!file.type.startsWith("image/")) { readNext(); return; }
       var reader = new FileReader();
-      reader.onload = function (ev) {
+      reader.onload = async function (ev) {
         if (editorState.photos.length < MAX_PHOTOS) {
-          editorState.photos.push(ev.target.result);
+          var src = ev.target.result;
+          if (PGMedia) {
+            try {
+              var id = await PGMedia.put(src);
+              var u = await PGMedia.url(id);
+              if (u) src = u;
+            } catch (e) {}
+          }
+          if (editorState.photos.length < MAX_PHOTOS) editorState.photos.push(src);
         }
         readNext();
       };
@@ -1293,7 +1339,7 @@
 
   buildTypePicker();
   updatePreview();
-  renderGarden();
+  warmPhotos().catch(function () {}).finally(function () { renderGarden(); });
 
   /* Re-run reveals for dynamically added elements */
   if (window.DiaryMagic && window.DiaryMagic.initReveals) {

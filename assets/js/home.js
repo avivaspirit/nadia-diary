@@ -43,7 +43,7 @@
   heroImg.fetchPriority = "high";
   setText("#heroCaption", home.heroPhoto.caption);
 
-  /* days counter */
+  /* days counter — "X months ♡ Y days" pair (matches the Anniversary page), total days as support */
   const daysHost = $("#daysCounter");
   if (daysHost && data.site.firstDay) {
     /* Parse as local date to avoid timezone off-by-one */
@@ -52,7 +52,29 @@
     const now = new Date();
     const n = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const days = Math.max(1, Math.round((n - s) / 86400000));
-    daysHost.innerHTML = `<span>Day</span> <span class="days-number">${days}</span> <span>together</span> <span class="days-heart">♡</span>`;
+
+    /* whole months since day 1, plus the leftover days (same math as anniversary.js) */
+    let months = (n.getFullYear() - s.getFullYear()) * 12 + (n.getMonth() - s.getMonth());
+    let anchor = new Date(s.getFullYear(), s.getMonth() + months, s.getDate());
+    if (anchor > n) {
+      months -= 1;
+      anchor = new Date(s.getFullYear(), s.getMonth() + months, s.getDate());
+    }
+    const extraDays = Math.max(0, Math.round((n - anchor) / 86400000));
+    const monthLabel = months === 1 ? "month" : "months";
+    const dayLabel = extraDays === 1 ? "day" : "days";
+
+    if (months > 0) {
+      daysHost.innerHTML =
+        `<span class="days-number">${months}</span> <span>${monthLabel}</span>` +
+        ` <span class="days-heart">♡</span>` +
+        ` <span class="days-number">${extraDays}</span> <span>${dayLabel}</span>` +
+        ` <span>together</span>` +
+        ` <span class="days-sub">· Day ${days.toLocaleString("en-US")}</span>`;
+    } else {
+      daysHost.innerHTML = `<span>Day</span> <span class="days-number">${days}</span> <span>together</span> <span class="days-heart">♡</span>`;
+    }
+    window.__homeCounter = { months, extraDays, days };
   }
 
   /* bio */

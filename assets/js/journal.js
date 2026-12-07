@@ -8,6 +8,7 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const STORAGE_KEY = "nadiaJournal";
+  const DRAFT_KEY = "nadiaJournalDraft";
   const MAX_PHOTOS = 4;
 
   const PLACES = [
@@ -63,11 +64,53 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
-  function load() {
-    try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-    catch (e) { entries = []; }
+  const Store = window.DiaryStore;
+  const Media = window.DiaryMedia;
+
+  async function load() {
+    entries = Store ? Store.load(STORAGE_KEY, []) : (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) { return []; } })();
+    if (!Array.isArray(entries)) entries = [];
+    for (const e of entries) await hydrateEntry(e);
   }
-  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+
+  /** Photos are stored as "idb:<id>". For display we resolve to a blob url
+      and remember the ref in `idbSrc` so delete/backup can still find it. */
+  async function hydrateEntry(entry) {
+    if (!entry || !Array.isArray(entry.photos)) return;
+    for (const p of entry.photos) {
+      const ref = (p && p.idbSrc) || (p && typeof p.src === "string" && Media && Media.isIdb(p.src) ? p.src : null);
+      if (!ref) continue;
+      p.idbSrc = ref;
+      p.src = (Media ? await Media.url(ref) : "") || p.src;
+    }
+  }
+
+  /** Returns true on success. Shows an inline notice instead of throwing. */
+  function save() {
+    let res;
+    if (Store) {
+      res = Store.save(STORAGE_KEY, entries);
+    } else {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); res = { ok: true }; }
+      catch (e) { res = { ok: false, quota: true }; }
+    }
+    if (!res.ok) {
+      notice("Hmm, this phone's little notebook is full 🥺 — try the 🛟 button (bottom-left) to save a backup, then remove an old page or two.", "err");
+      return false;
+    }
+    return true;
+  }
+
+  let noticeTimer = 0;
+  function notice(msg, kind) {
+    const n = document.getElementById("journalNotice");
+    if (!n) { if (kind === "err" && msg) alert(msg); return; }
+    n.textContent = msg;
+    n.className = "journal-notice" + (kind ? " " + kind : "");
+    n.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { n.hidden = true; }, kind === "err" ? 9000 : 3500);
+  }
 
   function escapeHtml(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
@@ -203,14 +246,16 @@
     updateDateLabel();
   }
 
-  function saveEntry() {
+  async function saveEntry() {
     const place = compose.placeCustom.trim() || null;
     const text = compose.text.trim();
     if (!text && compose.photos.length === 0) {
       wiggle($("#journalSaveBtn"));
       return;
     }
-    entries.unshift({
+    /* photos hold "idb:" refs (blob urls are for display only) */
+    const photos = compose.photos.slice(0, MAX_PHOTOS).map(p => ({ kind: p.kind, src: p.idbSrc || p.src, idbSrc: p.idbSrc || null }));
+    const entry = {
       id: "j" + Date.now(),
       date: compose.date,
       placeId: place ? "" : compose.placeId,
@@ -218,11 +263,14 @@
       mood: compose.mood,
       weather: compose.weather,
       text: text,
-      photos: compose.photos.slice(0, MAX_PHOTOS),
+      photos: photos,
       created: Date.now()
-    });
-    save();
+    };
+    entries.unshift(entry);
+    if (!save()) { entries.shift(); return; }   /* keep the composer exactly as typed */
+    clearDraft();
     resetCompose();
+    await hydrateEntry(entry);   /* make the new photos displayable right away */
     renderTimeline();
     const btn = $("#journalSaveBtn");
     if (btn) {
@@ -241,6 +289,31 @@
     el.classList.remove("wiggle");
     void el.offsetWidth;
     el.classList.add("wiggle");
+  }
+
+  function closeConfirm(card) {
+    if (!card) return;
+    card.classList.remove("confirm-delete");
+    const ask = card.querySelector(".journal-del-ask");
+    if (ask) ask.remove();
+  }
+
+  function confirmDeleteEntry(id) {
+    const entry = entries.find(x => x.id === id);
+    const card = document.querySelector('.journal-entry[data-id="' + id + '"] .journal-entry-card');
+    if (card) card.classList.add("deleting");
+    setTimeout(async () => {
+      entries = entries.filter(x => x.id !== id);
+      save();
+      renderTimeline();
+      /* free the stored photo blobs (they belong to this entry only) */
+      if (entry && Media && Array.isArray(entry.photos)) {
+        for (const p of entry.photos) {
+          const ref = p.idbSrc || (typeof p.src === "string" && Media.isIdb(p.src) ? p.src : null);
+          if (ref) { try { await Media.remove(ref); } catch (e) {} }
+        }
+      }
+    }, 280);
   }
 
   /* ------------------------------------------------------ photo picker */
@@ -267,11 +340,37 @@
     if (grid) grid.style.display = "none";
   }
 
-  function addPhoto(src, kind) {
+  function addPhoto(src, kind, idbSrc) {
     if (compose.photos.length >= MAX_PHOTOS) return false;
-    compose.photos.push({ src, kind: kind || "upload" });
+    compose.photos.push({ src, kind: kind || "upload", idbSrc: idbSrc || null });
     renderPhotoList();
+    scheduleDraft();
     return true;
+  }
+
+  /** Upload path: file → IndexedDB blob → "idb:" ref + blob url for preview. */
+  async function addUploadedPhoto(file) {
+    if (compose.photos.length >= MAX_PHOTOS) return;
+    const btn = document.getElementById("journalUploadBtn");
+    const old = btn ? btn.innerHTML : "";
+    if (btn) { btn.disabled = true; btn.innerHTML = "<span>⏳</span> Adding…"; }
+    try {
+      const r = await new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error);
+        fr.readAsDataURL(file);
+      });
+      let src = r, idbSrc = null;
+      if (Media) {
+        try { idbSrc = await Media.put(r); src = await Media.url(idbSrc) || r; }
+        catch (e) { /* IndexedDB unavailable — fall back to inline */ }
+      }
+      addPhoto(src, "upload", idbSrc);
+    } catch (e) {
+      notice("That photo didn't want to load — try another one 💭", "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = old; }
+    }
   }
 
   /* --------------------------------------------------------- detail popup */
@@ -309,9 +408,62 @@
     document.body.style.overflow = "";
   }
 
+  /* ---------------------------------------------------------- draft autosave
+     Keeps what she typed if she leaves, the tab closes, or a save fails. */
+  let draftTimer = 0;
+  function scheduleDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 600);
+  }
+  function saveDraft() {
+    const text = (compose.text || "").trim();
+    const has = text || (compose.photos && compose.photos.length);
+    if (!has) { clearDraft(); return; }
+    /* store idb refs, not blob urls (blob urls die with the page) */
+    const photos = compose.photos.map(p => ({ src: p.idbSrc || null, kind: p.kind, idbSrc: p.idbSrc || null }));
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        date: compose.date, placeId: compose.placeId, placeCustom: compose.placeCustom,
+        mood: compose.mood, weather: compose.weather, text: compose.text, photos: photos, savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  function readDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      return d && (d.text || (d.photos && d.photos.length)) ? d : null;
+    } catch (e) { return null; }
+  }
+  async function restoreDraft() {
+    const d = readDraft();
+    if (!d) return;
+    compose.date = d.date || todayStr();
+    compose.placeId = d.placeId || "home";
+    compose.placeCustom = d.placeCustom || "";
+    compose.mood = d.mood || "happy";
+    compose.weather = d.weather || "";
+    compose.text = d.text || "";
+    compose.photos = [];
+    for (const p of (d.photos || [])) {
+      if (!p || !p.idbSrc) continue;
+      const u = Media ? await Media.url(p.idbSrc) : "";
+      if (u) compose.photos.push({ src: u, kind: p.kind || "upload", idbSrc: p.idbSrc });
+    }
+    const txt = document.getElementById("journalText");
+    if (txt) txt.value = compose.text;
+    const cc = document.getElementById("journalCharCount");
+    if (cc) cc.textContent = String(compose.text.length);
+    const pi = $("#journalPlaceInput");
+    if (pi) pi.value = compose.placeCustom;
+    renderPlacePicker(); renderMoodRow(); renderWeatherRow(); renderPhotoList();
+    updateDateLabel();
+    notice("Brought back the page you were writing ♡", "ok");
+  }
+
   /* --------------------------------------------------------------- init */
-  function init() {
-    load();
+  async function init() {
+    await load();
     renderPlacePicker();
     renderMoodRow();
     renderWeatherRow();
@@ -340,6 +492,7 @@
       const inp = $("#journalPlaceInput");
       if (inp) inp.value = "";
       renderPlacePicker();
+      scheduleDraft();
     });
 
     /* custom place input */
@@ -347,12 +500,14 @@
     if (placeInput) placeInput.addEventListener("input", () => {
       compose.placeCustom = placeInput.value;
       renderPlacePicker();
+      scheduleDraft();
     });
 
     /* text */
     const txt = $("#journalText");
     if (txt) txt.addEventListener("input", () => {
       compose.text = txt.value;
+      scheduleDraft();
       const cc = $("#journalCharCount");
       if (cc) cc.textContent = String(txt.value.length);
     });
@@ -364,6 +519,7 @@
       if (!b) return;
       compose.mood = b.dataset.mood;
       renderMoodRow();
+      scheduleDraft();
     });
 
     /* weather */
@@ -373,6 +529,7 @@
       if (!b) return;
       compose.weather = compose.weather === b.dataset.weather ? "" : b.dataset.weather;
       renderWeatherRow();
+      scheduleDraft();
     });
 
     /* upload */
@@ -380,17 +537,17 @@
     const fileInput = $("#journalFileInput");
     if (uploadBtn && fileInput) {
       uploadBtn.addEventListener("click", () => fileInput.click());
-      fileInput.addEventListener("change", () => {
+      fileInput.addEventListener("change", async () => {
         const files = Array.from(fileInput.files || []);
         const imgs = files.filter(f => f.type && f.type.startsWith("image/"));
-        let processed = 0;
-        (function next() {
-          if (processed >= imgs.length || compose.photos.length >= MAX_PHOTOS) { fileInput.value = ""; return; }
-          const f = imgs[processed++];
-          const r = new FileReader();
-          r.onload = (ev) => { addPhoto(ev.target.result, "upload"); next(); };
-          r.readAsDataURL(f);
-        })();
+        fileInput.value = "";
+        for (const f of imgs) {
+          if (compose.photos.length >= MAX_PHOTOS) {
+            notice("Up to " + MAX_PHOTOS + " photos per page ♡");
+            break;
+          }
+          await addUploadedPhoto(f);
+        }
       });
     }
 
@@ -415,26 +572,37 @@
       if (!x) return;
       compose.photos.splice(Number(x.dataset.x), 1);
       renderPhotoList();
+      scheduleDraft();
     });
 
     /* save */
     const saveBtn = $("#journalSaveBtn");
-    if (saveBtn) saveBtn.addEventListener("click", saveEntry);
+    if (saveBtn) saveBtn.addEventListener("click", () => { saveEntry().catch(() => {}); });
 
     /* timeline delegation: view / delete / photo lightbox */
     const timeline = $("#journalTimeline");
     if (timeline) timeline.addEventListener("click", (e) => {
+      const cancel = e.target.closest(".journal-del-cancel");
+      if (cancel) { closeConfirm(cancel.closest(".journal-entry-card")); return; }
+      const yes = e.target.closest(".journal-del-yes");
+      if (yes) { confirmDeleteEntry(yes.dataset.del); return; }
       const del = e.target.closest(".journal-entry-del");
       if (del) {
-        const id = del.dataset.del;
         const card = del.closest(".journal-entry-card");
-        if (card) {
-          card.classList.add("deleting");
-          setTimeout(() => {
-            entries = entries.filter(x => x.id !== id);
-            save();
-            renderTimeline();
-          }, 280);
+        if (!card) return;
+        /* already asking? ignore */
+        if (card.classList.contains("confirm-delete")) return;
+        document.querySelectorAll(".journal-entry-card.confirm-delete").forEach(closeConfirm);
+        card.classList.add("confirm-delete");
+        const bar = card.querySelector(".journal-entry-foot");
+        if (bar) {
+          const ask = document.createElement("div");
+          ask.className = "journal-del-ask";
+          ask.innerHTML = '<span class="journal-del-q">Tear out this page? 🥺</span>' +
+            '<button class="journal-del-yes" type="button" data-del="' + del.dataset.del + '">Yes, delete</button>' +
+            '<button class="journal-del-cancel" type="button">Keep it</button>';
+          bar.appendChild(ask);
+          ask.querySelector(".journal-del-cancel").focus();
         }
         return;
       }
@@ -486,8 +654,14 @@
       }
     });
 
+    /* bring back an unsaved page */
+    try { await restoreDraft(); } catch (e) {}
+
+    /* leaving with unsaved text? keep it */
+    window.addEventListener("pagehide", saveDraft);
+
     /* expose for debugging */
-    window.NadiaJournal = { entries, refresh: renderTimeline };
+    window.NadiaJournal = { get entries() { return entries; }, refresh: renderTimeline, save, restoreDraft };
   }
 
   if (document.readyState === "loading") {

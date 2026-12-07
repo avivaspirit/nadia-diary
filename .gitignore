@@ -4,3 +4,6 @@
 *.log
 __pycache__/
 *.pyc
+
+# QA harnesses (local only)
+scripts/qa-*.js

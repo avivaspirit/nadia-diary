@@ -49,12 +49,51 @@
   const detailInner = $("#sceneDetailInner");
 
   /* --------------------------------------------------- load / save */
+  const GSMedia = window.DiaryMedia;
+  const GSStore = window.DiaryStore;
+  function displaySrc(src) {
+    if (!GSMedia || typeof src !== "string" || !GSMedia.isIdb(src)) return src;
+    return GSMedia.cachedUrl(src) || src;
+  }
+  function storedSrc(src) {
+    return (GSMedia && typeof src === "string" && src.startsWith("blob:")) ? GSMedia.refFor(src) : src;
+  }
+  function gsNotice(msg, kind) { try { if (GSStore && GSStore.notify) GSStore.notify(msg, kind); } catch (e) {} }
   function load() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-    catch { return []; }
+    let out = [];
+    try { out = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch { out = []; }
+    if (!Array.isArray(out)) return [];
+    out.forEach((it) => {
+      if (!it) return;
+      if (typeof it.photo === "string") it.photo = displaySrc(it.photo);
+      if (typeof it.src === "string") it.src = displaySrc(it.src);
+    });
+    return out;
   }
   function save(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const clean = (data || []).map((it) => {
+      const c = { ...it };
+      if (typeof c.photo === "string") c.photo = storedSrc(c.photo);
+      if (typeof c.src === "string") c.src = storedSrc(c.src);
+      return c;
+    });
+    const msg = "This phone's little garden is full 🥺 — try the 🛟 button (bottom-left) to save a backup.";
+    if (!GSStore) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); return true; }
+      catch (e) { gsNotice(msg, "err"); return false; }
+    }
+    const r = GSStore.save(STORAGE_KEY, clean);
+    if (!r.ok) gsNotice(msg, "err");
+    return r.ok;
+  }
+  async function warmPhotos() {
+    if (!GSMedia) return;
+    let raw = [];
+    try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+    const refs = [];
+    raw.forEach((it) => { ["photo", "src"].forEach((k) => { if (it && GSMedia.isIdb(it[k])) refs.push(it[k]); }); });
+    await Promise.all(refs.map((r) => GSMedia.url(r).catch(() => {})));
   }
 
   /* --------------------------------------------------- SVG stem path */
@@ -278,8 +317,11 @@
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       selPhoto = ev.target.result;
+      if (GSMedia) {
+        try { const id = await GSMedia.put(selPhoto); const u = await GSMedia.url(id); if (u) selPhoto = u; } catch (e) {}
+      }
       selectedPhotoImg.src = selPhoto;
       photoPreview.style.display = "block";
       photoGrid.style.display = "none";
@@ -338,6 +380,7 @@
 
   clearBtn.addEventListener("click", () => {
     if (confirm("Clear all plants from the garden? 🌱")) {
+      (load() || []).forEach((it) => { ["photo", "src"].forEach((k) => { if (it && GSMedia && GSMedia.isIdb(it[k])) GSMedia.remove(it[k]).catch(() => {}); }); });
       localStorage.removeItem(STORAGE_KEY);
       render();
     }
@@ -365,7 +408,7 @@
     footerText.textContent = window.NADIA_DATA.site.footerLine;
   }
 
-  render();
+  warmPhotos().catch(() => {}).finally(() => render());
 
   if (window.DiaryMagic?.initReveals) {
     window.DiaryMagic.initReveals();

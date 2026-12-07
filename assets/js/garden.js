@@ -53,11 +53,50 @@
   const flowerDetailInner = $("#flowerDetailInner");
 
   /* ----------------------------------------------------- load / save */
+  const VMedia = window.DiaryMedia;
+  const VStore = window.DiaryStore;
+  function displaySrc(src) {
+    if (!VMedia || typeof src !== "string" || !VMedia.isIdb(src)) return src;
+    return VMedia.cachedUrl(src) || src;
+  }
+  function storedSrc(src) {
+    return (VMedia && typeof src === "string" && src.startsWith("blob:")) ? VMedia.refFor(src) : src;
+  }
+  function vineNotice(msg, kind) { try { if (VStore && VStore.notify) VStore.notify(msg, kind); } catch (e) {} }
   function loadFlowers() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+    let out = [];
+    try { out = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { out = []; }
+    if (!Array.isArray(out)) return [];
+    out.forEach((f) => {
+      if (!f) return;
+      if (typeof f.photo === "string") f.photo = displaySrc(f.photo);
+      if (typeof f.src === "string") f.src = displaySrc(f.src);
+    });
+    return out;
   }
   function saveFlowers(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const clean = (data || []).map((f) => {
+      const c = { ...f };
+      if (typeof c.photo === "string") c.photo = storedSrc(c.photo);
+      if (typeof c.src === "string") c.src = storedSrc(c.src);
+      return c;
+    });
+    const msg = "This phone's little garden is full 🥺 — try the 🛟 button (bottom-left) to save a backup.";
+    if (!VStore) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); return true; }
+      catch (e) { vineNotice(msg, "err"); return false; }
+    }
+    const r = VStore.save(STORAGE_KEY, clean);
+    if (!r.ok) vineNotice(msg, "err");
+    return r.ok;
+  }
+  async function warmPhotos() {
+    if (!VMedia) return;
+    let raw = [];
+    try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+    const refs = [];
+    raw.forEach((f) => { ["photo", "src"].forEach((k) => { if (f && VMedia.isIdb(f[k])) refs.push(f[k]); }); });
+    await Promise.all(refs.map((r) => VMedia.url(r).catch(() => {})));
   }
 
   /* ----------------------------------------------------- render vine */
@@ -232,8 +271,11 @@
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       selectedPhoto = ev.target.result;
+      if (VMedia) {
+        try { const id = await VMedia.put(selectedPhoto); const u = await VMedia.url(id); if (u) selectedPhoto = u; } catch (e) {}
+      }
       selectedPhotoPreview.src = selectedPhoto;
       photoPreview.style.display = "block";
       photoGrid.style.display = "none";
@@ -378,8 +420,8 @@
     footerText.textContent = window.NADIA_DATA.site.footerLine;
   }
 
-  /* Initial render */
-  renderGarden();
+  /* Initial render — warm IndexedDB photo cache first so "idb:" refs display */
+  warmPhotos().catch(() => {}).finally(() => renderGarden());
 
   if (window.DiaryMagic?.initReveals) {
     window.DiaryMagic.initReveals();

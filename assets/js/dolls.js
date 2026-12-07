@@ -17,14 +17,26 @@
   function setText(sel, val) { const n = $(sel); if (n) n.textContent = val ?? ""; }
 
   /* ===== State ===== */
-  let userDolls = [];
-  try { userDolls = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { userDolls = []; }
-  let hiddenBuiltin = [];
-  try { hiddenBuiltin = JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]"); } catch { hiddenBuiltin = []; }
-  let builtinOverrides = {};
-  try { builtinOverrides = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}"); } catch { builtinOverrides = {}; }
-  let deletedBuiltin = [];
-  try { deletedBuiltin = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]"); } catch { deletedBuiltin = []; }
+  const DMedia = window.DiaryMedia;
+  const DStore = window.DiaryStore;
+  /* "idb:<id>" → cached blob url (sync; warm after warmPhotos()) */
+  function displaySrc(src) {
+    if (!DMedia || typeof src !== "string" || !DMedia.isIdb(src)) return src;
+    return DMedia.cachedUrl(src) || src;
+  }
+  function storedSrc(src) {
+    return (DMedia && typeof src === "string" && src.startsWith("blob:")) ? DMedia.refFor(src) : src;
+  }
+  function dollNotice(msg, kind) { try { if (DStore && DStore.notify) DStore.notify(msg, kind); } catch (e) {} }
+
+  let userDolls = DStore ? DStore.load(STORAGE_KEY, []) : [];
+  if (!Array.isArray(userDolls)) userDolls = [];
+  let hiddenBuiltin = DStore ? DStore.load(HIDDEN_KEY, []) : [];
+  let builtinOverrides = DStore ? DStore.load(OVERRIDE_KEY, {}) : {};
+  let deletedBuiltin = DStore ? DStore.load(DELETED_KEY, []) : [];
+  if (!Array.isArray(hiddenBuiltin)) hiddenBuiltin = [];
+  if (!Array.isArray(deletedBuiltin)) deletedBuiltin = [];
+  if (!builtinOverrides || typeof builtinOverrides !== "object") builtinOverrides = {};
 
   let editMode = false;
   let editingUser = -1;
@@ -32,12 +44,37 @@
   let activeFilter = "all";
   let activeLayout = "scrapbook";
   let pendingPhoto = "";
+  /* in-flight IndexedDB write for the picked photo; Save awaits this so it
+     never persists a temporary blob: url (which dies with the page). */
+  let pendingStore = null;
 
+  const cleanDoll = (d) => (d ? { ...d, photo: storedSrc(d.photo) } : d);
   function saveAll() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(userDolls));
-    localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenBuiltin));
-    localStorage.setItem(OVERRIDE_KEY, JSON.stringify(builtinOverrides));
-    localStorage.setItem(DELETED_KEY, JSON.stringify(deletedBuiltin));
+    const msg = "This phone's doll cabinet is full 🥺 — try the 🛟 button (bottom-left) to save a backup.";
+    if (!DStore) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userDolls.map(cleanDoll)));
+        localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenBuiltin));
+        localStorage.setItem(OVERRIDE_KEY, JSON.stringify(Object.fromEntries(Object.entries(builtinOverrides).map(([k, v]) => [k, cleanDoll(v)]))));
+        localStorage.setItem(DELETED_KEY, JSON.stringify(deletedBuiltin));
+        return true;
+      } catch (e) { dollNotice(msg, "err"); return false; }
+    }
+    const r1 = DStore.save(STORAGE_KEY, userDolls.map(cleanDoll));
+    const r2 = DStore.save(HIDDEN_KEY, hiddenBuiltin);
+    const r3 = DStore.save(OVERRIDE_KEY, Object.fromEntries(Object.entries(builtinOverrides).map(([k, v]) => [k, cleanDoll(v)])));
+    const r4 = DStore.save(DELETED_KEY, deletedBuiltin);
+    if (!(r1.ok && r2.ok && r3.ok && r4.ok)) { dollNotice(msg, "err"); return false; }
+    return true;
+  }
+  /* resolve every stored photo once so displaySrc() is sync-fast afterwards */
+  async function warmPhotos() {
+    if (!DMedia) return;
+    const refs = [];
+    userDolls.forEach((d) => { if (d && DMedia.isIdb(d.photo)) refs.push(d.photo); });
+    Object.values(builtinOverrides || {}).forEach((d) => { if (d && DMedia.isIdb(d.photo)) refs.push(d.photo); });
+    await Promise.all(refs.map((r) => DMedia.url(r).catch(() => {})));
+    userDolls.forEach((d) => { if (d) d.photo = displaySrc(d.photo); });
   }
 
   /* ===== Page chrome ===== */
@@ -104,7 +141,7 @@
     return {
       name: ov?.name || original.name,
       tag: ov?.tag || original.tag || "",
-      photo: ov?.photo || original.photo,
+      photo: displaySrc(ov?.photo) || original.photo,
       caption: ov?.caption || original.caption || "",
       frame: ov?.frame || "clean",
       color: ov?.color || "#f6c8d6"
@@ -301,9 +338,28 @@
   fileInput.addEventListener("change", () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    pendingPhoto = URL.createObjectURL(file);
-    previewImg.src = pendingPhoto;
+    const previewUrl = URL.createObjectURL(file);
+    previewImg.src = previewUrl;
     previewImg.style.display = "block";
+    /* keep the preview now; swap in a permanent "idb:" ref once stored */
+    pendingPhoto = previewUrl;
+    if (DMedia) {
+      const fr = new FileReader();
+      pendingStore = new Promise((resolve) => {
+        fr.onload = async () => {
+          try {
+            const id = await DMedia.put(fr.result);
+            /* only adopt if the user hasn't picked another file meanwhile */
+            if (pendingPhoto === previewUrl) pendingPhoto = id;
+          } catch (e) {}
+          resolve();
+        };
+        fr.onerror = () => resolve();
+        fr.readAsDataURL(file);
+      });
+    } else {
+      pendingStore = null;
+    }
   });
 
   function openEditPanel(source, index) {
@@ -368,15 +424,29 @@
     editingBuiltin = -1;
   }
 
-  saveBtn.addEventListener("click", () => {
+  saveBtn.addEventListener("click", async () => {
+    /* wait for the photo to be safely in big storage before saving */
+    if (pendingStore) {
+      saveBtn.disabled = true;
+      const oldLabel = saveBtn.textContent;
+      saveBtn.textContent = "Saving… ♡";
+      try { await pendingStore; } catch (e) {}
+      saveBtn.disabled = false;
+      saveBtn.textContent = oldLabel;
+    }
     const name = nameInput.value.trim() || "New little doll";
     const tag = tagInput.value.trim() || "soft sweetheart";
     const caption = captionInput.value.trim();
+    const prevUser = editingUser >= 0 ? userDolls[editingUser] : null;
+    const prevBuiltin = editingBuiltin >= 0 ? builtinOverrides[editingBuiltin] : null;
     const photo = pendingPhoto || (editingBuiltin >= 0 ? getEffectiveDoll(editingBuiltin).photo : "") ||
                   (editingUser >= 0 ? userDolls[editingUser]?.photo : "");
 
-    const doll = { name, tag, caption, photo, frame: selectedFrame, color: selectedColor };
+    /* stored shape keeps the "idb:" ref; display uses a blob url */
+    const stored = { name, tag, caption, photo: storedSrc(photo), frame: selectedFrame, color: selectedColor };
+    const doll = { ...stored, photo: displaySrc(stored.photo) };
 
+    const pushedNew = editingBuiltin < 0 && editingUser < 0;
     if (editingBuiltin >= 0) {
       builtinOverrides[editingBuiltin] = doll;
     } else if (editingUser >= 0) {
@@ -385,9 +455,22 @@
       userDolls.push(doll);
     }
 
-    saveAll();
+    if (!saveAll()) {
+      /* roll back so nothing half-saved lingers */
+      if (editingBuiltin >= 0) { if (prevBuiltin) builtinOverrides[editingBuiltin] = prevBuiltin; else delete builtinOverrides[editingBuiltin]; }
+      else if (editingUser >= 0) userDolls[editingUser] = prevUser;
+      else if (pushedNew) userDolls.pop();
+      return;
+    }
+    /* if the photo was replaced, free the old blob */
+    const oldRef = prevUser ? prevUser.idbSrc : (prevBuiltin ? prevBuiltin.idbSrc : null);
+    if (oldRef && DMedia && storedSrc(photo) !== oldRef) DMedia.remove(oldRef).catch(() => {});
+    doll.idbSrc = storedSrc(photo);
+    pendingPhoto = "";
+    pendingStore = null;
     closeEditPanel();
     renderDolls();
+    dollNotice(pushedNew ? "Added to the cabinet ♡" : "Saved ♡", "ok");
   });
 
   /* ===== Category filter + Layout switcher ===== */
@@ -410,5 +493,6 @@
   });
 
   /* ===== Init ===== */
-  renderDolls();
+  warmPhotos().catch(() => {}).finally(() => renderDolls());
+  window.NadiaDolls = { get userDolls() { return userDolls; }, saveAll, renderDolls };
 })();
