@@ -8264,3 +8264,188 @@ body.page-anniversary .polaroid-wall .polaroid img { border-radius: 4px; }
   .days-counter { padding: 8px 16px; font-size: 15px; }
   .days-counter .days-number { font-size: 24px; }
 }
+
+/* ==========================================================================
+   CHRISTMAS MODE 🎄 (christmas.js) — auto Dec 1–26 via body.xmas-on
+   ========================================================================== */
+/* ---------- winter styling: warm cream + rose-gold, gentle glow ---------- */
+body.xmas-on {
+  --rose: #e07a92;
+  --rose-deep: #a04a60;
+  --blush: #fff0ec;
+  --blush-deep: #ffe0d8;
+  --cream: #fffaf3;
+  --gold: #d9a866;
+  --gold-soft: #f7e6c4;
+  background-image: linear-gradient(180deg, #fff6ee 0%, #ffe9e4 40%, #fde6ea 100%);
+}
+body.xmas-on .site-header { background: rgba(255, 248, 240, 0.94); border-bottom-color: #f6dccf; }
+body.xmas-on .brand::before { content: "❄️ "; font-size: 0.8em; }
+body.xmas-on .button.primary { background: linear-gradient(135deg, #e58aa0, #b84e66 60%, #d9a866); }
+body.xmas-on .sticky-note, body.xmas-on .washi-frame { box-shadow: 0 10px 30px rgba(217, 168, 102, 0.14), 0 2px 8px rgba(160, 74, 96, 0.06); }
+body.xmas-on .days-counter { border-color: #f0d4c4; background: rgba(255, 250, 243, 0.8); }
+body.xmas-on .scroll-hint span { font-size: 0; }
+body.xmas-on .scroll-hint span::before { content: "❄"; font-size: 18px; }
+.xmas-snow { display: block; }
+
+/* ---------- section layout ---------- */
+.xmas-section { padding: clamp(44px, 7vh, 90px) 0 clamp(30px, 5vh, 60px); }
+.xmas-head { text-align: center; max-width: 720px; margin: 0 auto 30px; padding: 0 20px; }
+.xmas-head h2 { font-family: var(--font-display); font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 6px 0 10px; color: var(--ink); }
+.xmas-lede { font-family: var(--font-ui); color: var(--muted); font-size: 1rem; margin: 0; }
+.xmas-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px;
+  max-width: 1100px; margin: 0 auto; padding: 0 20px;
+}
+.xmas-card {
+  background: var(--paper); border: 1.5px solid #f3ddd1; border-radius: 26px; padding: 22px 22px 20px;
+  box-shadow: var(--shadow-soft); position: relative; overflow: hidden;
+}
+.xmas-card::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 6px;
+  background: linear-gradient(90deg, #e58aa0, #d9a866, #7fc8a9, #e58aa0); opacity: 0.7;
+}
+.xmas-card header h3 { font-family: var(--font-display); font-size: 1.3rem; margin: 4px 0 6px; color: var(--ink); }
+.xmas-card header p { margin: 0 0 10px; font-family: var(--font-ui); font-size: 0.88rem; color: var(--muted); }
+.xmas-card-tree { grid-row: span 2; }
+
+/* ---------- tree ---------- */
+.xmas-tree-stage { display: flex; justify-content: center; }
+.xmas-tree-svg { width: 100%; max-width: 420px; height: auto; touch-action: none; cursor: copy; user-select: none; }
+.xmas-tree-svg .xt-item { cursor: grab; transition: filter 0.2s ease; }
+.xmas-tree-svg .xt-item:hover { filter: brightness(1.08); }
+.xmas-tree-svg .xt-item.dragging { cursor: grabbing; filter: drop-shadow(0 6px 10px rgba(70, 40, 47, 0.35)); }
+.xt-bulb { animation: xtTwinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes xtTwinkle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.xmas-tree-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.xmas-orn-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; background: #fff; cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 3px 10px rgba(160, 74, 96, 0.14); transition: transform 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.xmas-orn-btn:hover { transform: translateY(-2px); }
+.xmas-orn-btn.active { border-color: var(--rose-deep); box-shadow: 0 0 0 3px rgba(229, 138, 160, 0.25), 0 3px 10px rgba(160, 74, 96, 0.2); }
+.xmas-orn-photo { font-size: 20px; }
+.xo { display: inline-block; width: 24px; height: 24px; position: relative; }
+.xo-ball { border-radius: 50%; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.12), inset 3px 3px 6px rgba(255, 255, 255, 0.55); }
+.xo-ball::before { content: ""; position: absolute; left: 10px; top: -5px; width: 4px; height: 6px; background: #d9a866; border-radius: 1px; }
+.xo-candy { width: 14px; height: 26px; margin: 0 5px; border-radius: 12px 12px 0 0; background: repeating-linear-gradient(180deg, var(--c2) 0 5px, var(--c1) 5px 10px); }
+.xo-star { background: var(--c1); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.xo-heart { width: 26px; height: 24px; background: linear-gradient(135deg, var(--c1), var(--c2)); clip-path: polygon(50% 100%, 0 45%, 0 15%, 25% 0%, 50% 20%, 75% 0%, 100% 15%, 100% 45%); }
+.xo-sock { width: 16px; height: 22px; margin: 0 4px; background: var(--c1); border: 2px solid var(--c2); border-radius: 6px 6px 10px 6px; }
+.xmas-orn-clear {
+  font-family: var(--font-ui); font-size: 0.78rem; font-weight: 700; color: var(--muted); background: transparent; border: 1.5px dashed #e4c4b8;
+  border-radius: 999px; padding: 0 14px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.xmas-orn-clear:hover { color: var(--rose-deep); border-color: var(--rose); }
+
+/* ---------- advent ---------- */
+.xmas-advent-sub { font-family: var(--font-hand); font-size: 1.1rem !important; color: var(--rose-deep) !important; }
+.xmas-advent { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.xmas-door {
+  aspect-ratio: 1 / 1.15; border-radius: 12px; border: 0; cursor: pointer; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #e58aa0, #b84e66); color: #fff; font-family: var(--font-display);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: 0 4px 12px rgba(184, 78, 102, 0.25); transition: transform 0.18s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.xmas-door:nth-child(3n) { background: linear-gradient(160deg, #d9a866, #b7863f); }
+.xmas-door:nth-child(3n+1) { background: linear-gradient(160deg, #7fc8a9, #4e9b7d); }
+.xmas-door:nth-child(4n) { background: linear-gradient(160deg, #a08ed4, #7a68b8); }
+.xmas-door:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 8px 18px rgba(184, 78, 102, 0.3); }
+.xmas-door .xd-num { font-size: 1.25rem; font-weight: 700; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+.xmas-door .xd-art { font-size: 0.9rem; opacity: 0.95; }
+.xmas-door.locked { background: #f5ece8; color: #b9a39b; box-shadow: inset 0 0 0 2px #eadcd6; cursor: not-allowed; transform: none !important; }
+.xmas-door.locked .xd-art { filter: grayscale(1); opacity: 0.4; }
+.xmas-door.opened { background: #fffaf3; color: var(--rose-deep); box-shadow: inset 0 0 0 2px #f3d9e1; }
+.xmas-door.opened .xd-num { opacity: 0.35; text-decoration: line-through; }
+.xmas-door.today { box-shadow: 0 0 0 3px #f6d365, 0 6px 16px rgba(246, 211, 101, 0.45); animation: xtToday 2s ease-in-out infinite; }
+@keyframes xtToday { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* door / gift popup */
+.xmas-door-pop {
+  display: flex; position: fixed; inset: 0; z-index: 1150; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(70, 40, 47, 0.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.xmas-door-pop.show { opacity: 1; }
+.xmas-door-pop-inner {
+  position: relative; width: min(440px, 100%); background: var(--paper); border-radius: 26px; padding: 26px 24px 22px;
+  box-shadow: var(--shadow-lift); text-align: center; transform: scale(0.92) translateY(10px); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-height: 86vh; overflow-y: auto;
+}
+.xmas-door-pop.show .xmas-door-pop-inner { transform: none; }
+.xd-close { position: absolute; top: 10px; right: 12px; background: transparent; border: 0; font-size: 1.1rem; color: var(--muted); cursor: pointer; padding: 6px 8px; border-radius: 10px; }
+.xd-close:hover { background: var(--blush); color: var(--ink); }
+.xd-date { font-family: var(--font-hand); font-size: 1.7rem; color: var(--rose-deep); margin: 0 0 12px; }
+.xd-photo { margin: 0 0 14px; background: #fff; padding: 10px 10px 30px; transform: rotate(-2deg); box-shadow: 0 10px 24px rgba(70, 40, 47, 0.15); border-radius: 4px; }
+.xd-photo img { width: 100%; border-radius: 3px; display: block; aspect-ratio: 4 / 5; object-fit: cover; }
+.xd-photo figcaption { font-family: var(--font-hand); font-size: 1.1rem; color: var(--ink-soft); margin-top: 8px; }
+.xd-line { font-family: var(--font-ui); font-size: 1rem; color: var(--ink-soft); line-height: 1.5; margin: 0; }
+
+/* ---------- gift ---------- */
+.xmas-gift-stage { display: flex; justify-content: center; padding: 10px 0 6px; }
+.xmas-gift { background: transparent; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; -webkit-tap-highlight-color: transparent; }
+.xmas-gift svg { width: 180px; height: auto; transition: transform 0.25s ease; }
+.xmas-gift:hover svg { transform: translateY(-3px) rotate(-1deg); }
+.xmas-gift:not(.is-open) svg { animation: xgWiggle 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes xgWiggle { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(-3deg); } 88% { transform: rotate(3deg); } 92% { transform: rotate(-2deg); } }
+.xmas-gift.is-open .xg-lid { transform: translate(-10px, -34px) rotate(-18deg); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.xg-spark { animation: xtTwinkle 1.6s ease-in-out infinite; }
+.xg-label { font-family: var(--font-ui); font-size: 0.86rem; font-weight: 700; color: var(--rose-deep); background: var(--blush); border-radius: 999px; padding: 6px 14px; }
+
+/* ---------- wishlist ---------- */
+.xmas-wish-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.xmas-wish-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--blush); font-family: var(--font-ui); font-size: 0.92rem; color: var(--ink); }
+.xmas-wish-list li::before { content: "⭐"; margin-right: 8px; font-size: 0.8em; }
+.xmas-wish-list li span { flex: 1; }
+.xmas-wish-list li button { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 0.9rem; padding: 4px 6px; border-radius: 8px; }
+.xmas-wish-list li button:hover { background: #fff; color: var(--rose-deep); }
+.xmas-wish-list .xmas-wish-empty { background: transparent; color: var(--muted); font-style: italic; justify-content: center; }
+.xmas-wish-list .xmas-wish-empty::before { content: ""; margin: 0; }
+.xmas-wish-form { display: flex; gap: 8px; }
+.xmas-wish-form input {
+  flex: 1; min-width: 0; font-family: var(--font-ui); font-size: 0.95rem; padding: 12px 14px; border-radius: 14px;
+  border: 1.5px solid #ead4c9; background: #fff; color: var(--ink); outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.xmas-wish-form input:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(229, 138, 160, 0.18); }
+.xmas-wish-form button {
+  font-family: var(--font-ui); font-size: 0.9rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #e58aa0, #b84e66); border: 0; border-radius: 14px;
+  padding: 0 16px; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 18px rgba(184, 78, 102, 0.3); transition: transform 0.15s ease; -webkit-tap-highlight-color: transparent;
+}
+.xmas-wish-form button:hover { transform: translateY(-1px); }
+.xmas-wish-note { margin: 8px 0 0; font-family: var(--font-ui); font-size: 0.82rem; color: #3f8f6f; }
+
+/* ---------- photo picker (tree) ---------- */
+.xmas-picker {
+  display: flex; position: fixed; inset: 0; z-index: 1160; align-items: center; justify-content: center; padding: 18px;
+  background: rgba(70, 40, 47, 0.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.2s ease;
+}
+.xmas-picker.show { opacity: 1; }
+.xmas-picker-inner { width: min(640px, 100%); max-height: 86vh; overflow-y: auto; background: var(--paper); border-radius: 24px; padding: 18px; box-shadow: var(--shadow-lift); }
+.xmas-picker-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.xmas-picker-head h3 { font-family: var(--font-display); margin: 0; font-size: 1.2rem; color: var(--ink); }
+.xp-close { background: transparent; border: 0; font-size: 1.1rem; color: var(--muted); cursor: pointer; padding: 6px 10px; border-radius: 10px; }
+.xmas-picker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.xmas-picker-grid button { border: 0; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--blush); aspect-ratio: 1; transition: transform 0.15s ease; -webkit-tap-highlight-color: transparent; }
+.xmas-picker-grid button:hover { transform: scale(1.04); }
+.xmas-picker-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .xmas-grid { grid-template-columns: 1fr; }
+  .xmas-card-tree { grid-row: auto; }
+}
+@media (max-width: 480px) {
+  .xmas-advent { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .xmas-door { border-radius: 10px; }
+  .xmas-door .xd-num { font-size: 1.05rem; }
+  .xmas-card { padding: 18px 16px 16px; border-radius: 22px; }
+  .xmas-picker-grid { grid-template-columns: repeat(4, 1fr); }
+  .xmas-wish-form { flex-direction: column; }
+  .xmas-wish-form button { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xt-bulb, .xg-spark, .xmas-door.today, .xmas-gift:not(.is-open) svg { animation: none; }
+  .xmas-snow { display: none; }
+}
