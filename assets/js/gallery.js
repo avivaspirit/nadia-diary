@@ -61,7 +61,7 @@
   const myPhotosGrid = $("#myPhotosGrid");
   const myPhotosEmpty = $("#myPhotosEmpty");
   const myPhotosDivider = $("#myPhotosDivider");
-  const allItems = gallery.photos.map((p) => ({ src: p.src, alt: p.alt, caption: p.caption }));
+  const allItems = gallery.photos.map((p) => ({ src: p.src, alt: p.alt, caption: "" }));
 
   const uploadBtn = $("#uploadBtn");
   const fileInput = $("#fileInput");
@@ -316,12 +316,9 @@
         } else {
           imgWrap.innerHTML = `<img src="${escapeHtml(eff.src)}" alt="${escapeHtml(eff.alt || "")}" loading="lazy" decoding="async" />`;
         }
-        const cap = el("div", "fc-caption");
-        cap.textContent = eff.caption || "";
         card.appendChild(imgWrap);
-        card.appendChild(cap);
         if (!editMode) {
-          card.addEventListener("click", () => lightbox.open(gallery.photos, i));
+          card.addEventListener("click", () => lightbox.open(allItems, i));
         }
         grid.appendChild(card);
       } else {
@@ -329,14 +326,14 @@
         if (isHidden || isDeleted) item.classList.add("is-hidden-photo");
         item.setAttribute("role", "button");
         item.setAttribute("tabindex", "0");
-        item.setAttribute("aria-label", `Photo: ${eff.caption || eff.alt || "memory"}`);
+        item.setAttribute("aria-label", `Photo: ${eff.alt || "memory"}`);
         if (photo.isVideo) {
-          item.innerHTML = `<video src="${escapeHtml(eff.src)}" alt="${escapeHtml(eff.alt || "")}" loading="lazy" muted playsinline controls preload="none"></video><span class="gallery-caption">${escapeHtml(eff.caption || "")}</span>`;
+          item.innerHTML = `<video src="${escapeHtml(eff.src)}" alt="${escapeHtml(eff.alt || "")}" loading="lazy" muted playsinline controls preload="none"></video>`;
         } else {
-          item.innerHTML = `<img src="${escapeHtml(eff.src)}" alt="${escapeHtml(eff.alt || "")}" loading="lazy" decoding="async" /><span class="gallery-caption">${escapeHtml(eff.caption || "")}</span>`;
+          item.innerHTML = `<img src="${escapeHtml(eff.src)}" alt="${escapeHtml(eff.alt || "")}" loading="lazy" decoding="async" />`;
         }
         if (!editMode) {
-          item.addEventListener("click", () => lightbox.open(gallery.photos, i));
+          item.addEventListener("click", () => lightbox.open(allItems, i));
         }
         grid.appendChild(item);
       }

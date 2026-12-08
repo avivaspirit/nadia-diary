@@ -160,9 +160,8 @@
   bday.letters.forEach((letter) => {
     const card = el("div", "envelope-card reveal");
     const photosHtml = (letter.photos || []).map((photo, i) => `
-      <figure class="polaroid" data-photo-index="${i}" style="--tilt:${i % 2 === 0 ? -3 : 3}deg; margin:0;">
+      <figure class="polaroid" data-photo-index="${i}" style="--tilt:${i % 2 === 0 ? -2 : 2}deg; margin:0;">
         <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || "")}" loading="lazy" decoding="async" />
-        ${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ""}
       </figure>`).join("");
 
     card.innerHTML = `
@@ -204,7 +203,7 @@
       cover.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
-    const letterItems = (letter.photos || []).map((p) => ({ src: p.src, alt: p.alt, caption: p.caption || "" }));
+    const letterItems = (letter.photos || []).map((p) => ({ src: p.src, alt: p.alt, caption: "" }));
     card.querySelectorAll(".wish-photos .polaroid").forEach((fig) => {
       fig.addEventListener("click", () => {
         lightbox.open(letterItems, Number(fig.dataset.photoIndex) || 0);

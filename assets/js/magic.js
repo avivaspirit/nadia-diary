@@ -223,7 +223,9 @@
       const item = items[index];
       imgEl.src = item.src;
       imgEl.alt = item.alt || "";
-      capEl.textContent = item.caption || "";
+      const hasCap = Boolean(item.caption && String(item.caption).trim());
+      capEl.textContent = hasCap ? item.caption : "";
+      capEl.style.display = hasCap ? "" : "none";
       const multi = items.length > 1;
       $(".lightbox-prev", node).style.display = multi ? "" : "none";
       $(".lightbox-next", node).style.display = multi ? "" : "none";
@@ -545,8 +547,8 @@
   /* ------------------------------------------------------------- balloons */
   function initBalloons() {
     if (reducedMotion) return;
-    // All pages EXCEPT Our Story
-    if (/story\.html/.test(location.pathname)) return;
+    // Festive floating balloons belong exclusively on the Birthday page
+    if (!/birthday/.test(location.pathname)) return;
 
     const colors = [
       "linear-gradient(135deg,#ffd6e0,#ff8fa3)",
@@ -705,46 +707,156 @@
     reducedMotion
   };
 
-  /* ──────────────────────── NAV TOGGLE (hamburger) ─────────────────────── */
+  /* ──────────────────────── NAV TOGGLE & GLAM ATELIER DRAWER ───────────── */
   function initNavToggle() {
     const header = $(".site-header");
     if (!header) return;
 
-    // Inject hamburger button before nav
     const nav = header.querySelector("nav");
     if (!nav) return;
 
+    // Collect every page link from <nav>, ensuring Christmas is always included
+    const rawLinks = Array.from(nav.querySelectorAll("a"));
+    const hasXmas = rawLinks.some((a) => /christmas/.test(a.getAttribute("href") || ""));
+    if (!hasXmas) {
+      const xmasA = document.createElement("a");
+      xmasA.href = "./christmas.html";
+      xmasA.textContent = "Christmas 🎄";
+      if (/christmas/.test(location.pathname)) xmasA.setAttribute("aria-current", "page");
+      nav.insertBefore(xmasA, nav.children[1] || null);
+      rawLinks.splice(1, 0, xmasA);
+    }
+
+    // Curated single-row desktop inline links (clean, uncluttered luxury bar)
+    const PRIMARY_HREFS = ["index.html", "christmas.html", "anniversary.html", "gallery.html", "journal.html", "story.html"];
+    const CLEAN_LABELS = {
+      "index.html": { name: "Home", tag: "Dianeyy's world", group: "moments" },
+      "christmas.html": { name: "Christmas", tag: "Noël wonderland", group: "celebrations", featured: true },
+      "anniversary.html": { name: "Anniversary", tag: "Counting our days", group: "celebrations" },
+      "birthday.html": { name: "Birthday", tag: "Wishes & letters", group: "celebrations" },
+      "story.html": { name: "Our Story", tag: "Every chapter", group: "moments" },
+      "gallery.html": { name: "Gallery", tag: "Scrapbook wall", group: "moments" },
+      "journal.html": { name: "Journal", tag: "Daily pages", group: "moments" },
+      "collection.html": { name: "Nadia's Dolls", tag: "Plushie cabinet", group: "worlds" },
+      "garden.html": { name: "Garden", tag: "Blooming memories", group: "worlds" },
+      "closet.html": { name: "Closet", tag: "Style lookbook", group: "worlds" },
+      "wish.html": { name: "Make a Wish", tag: "Starlight wishes", group: "worlds" },
+      "games.html": { name: "Play & Movies", tag: "Cozy nights in", group: "worlds" },
+      "meal.html": { name: "Happy Meal", tag: "Favorite bites", group: "worlds" },
+      "travel.html": { name: "Travel", tag: "Places & pins", group: "worlds" },
+      "space.html": { name: "Space Voyage", tag: "Cosmic journey", group: "worlds" }
+    };
+
+    const pageItems = rawLinks.map((a) => {
+      const href = a.getAttribute("href") || "./index.html";
+      const file = href.replace(/^\.\//, "").split("?")[0].split("#")[0];
+      const meta = CLEAN_LABELS[file] || { name: a.textContent.trim(), tag: "", group: "worlds" };
+      const isCurrent = a.getAttribute("aria-current") === "page";
+      const isPrimary = PRIMARY_HREFS.includes(file);
+      a.classList.toggle("nav-primary-link", isPrimary);
+      a.classList.toggle("nav-xmas-pill", file === "christmas.html");
+      a.dataset.file = file;
+      return { href, file, isCurrent, isPrimary, ...meta };
+    });
+
+    // Inject right-side controls: desktop "Menu" pill + mobile hamburger toggle
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.className = "nav-toggle";
-    btn.setAttribute("aria-label", "Toggle menu");
+    btn.setAttribute("aria-label", "Open menu");
     btn.setAttribute("aria-expanded", "false");
-    btn.innerHTML = "<span></span>";
-    header.insertBefore(btn, nav);
+    btn.setAttribute("aria-controls", "diaryMenuDrawer");
+    btn.innerHTML =
+      '<svg class="nav-toggle-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+        '<line class="ntl-1" x1="4" y1="7" x2="20" y2="7"/>' +
+        '<line class="ntl-2" x1="4" y1="12" x2="20" y2="12"/>' +
+        '<line class="ntl-3" x1="4" y1="17" x2="20" y2="17"/>' +
+      '</svg>' +
+      '<span class="nav-toggle-label">Menu</span>';
+    header.appendChild(btn);
 
-    // Toggle on click
-    btn.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
+    // Build full-viewport luxury Atelier Drawer on document.body (never clipped by header overflow)
+    let drawer = $("#diaryMenuDrawer");
+    if (!drawer) {
+      drawer = el("div", "glam-drawer");
+      drawer.id = "diaryMenuDrawer";
+      drawer.setAttribute("role", "dialog");
+      drawer.setAttribute("aria-modal", "true");
+      drawer.setAttribute("aria-label", "Site navigation");
+      drawer.setAttribute("aria-hidden", "true");
+
+      const groupMeta = [
+        { id: "moments", title: "Memories & Keepsakes" },
+        { id: "celebrations", title: "Celebrations" },
+        { id: "worlds", title: "Her Worlds" }
+      ];
+
+      const xmasItem = pageItems.find((p) => p.file === "christmas.html");
+      const groupsHtml = groupMeta.map((g) => {
+        const list = pageItems.filter((p) => p.group === g.id && p.file !== "christmas.html");
+        if (!list.length) return "";
+        return `
+          <div class="glam-drawer-group">
+            <p class="glam-drawer-group-title">${g.title}</p>
+            <div class="glam-drawer-grid">
+              ${list.map((p) => `
+                <a class="glam-drawer-link${p.isCurrent ? " is-active" : ""}" href="${escapeHtml(p.href)}"${p.isCurrent ? ' aria-current="page"' : ""}>
+                  <span class="gdl-name">${escapeHtml(p.name)}</span>
+                  ${p.tag ? `<span class="gdl-tag">${escapeHtml(p.tag)}</span>` : ""}
+                </a>`).join("")}
+            </div>
+          </div>`;
+      }).join("");
+
+      drawer.innerHTML = `
+        <div class="glam-drawer-backdrop" data-close="1"></div>
+        <div class="glam-drawer-panel">
+          <div class="glam-drawer-head">
+            <a class="glam-drawer-brand" href="./index.html">Nadia's Diary</a>
+            <button type="button" class="glam-drawer-close" aria-label="Close menu">✕</button>
+          </div>
+          ${xmasItem ? `
+            <a class="glam-drawer-feature${xmasItem.isCurrent ? " is-active" : ""}" href="${escapeHtml(xmasItem.href)}">
+              <div class="gdf-copy">
+                <span class="gdf-eyebrow">SEASONAL EDITION ✦</span>
+                <strong>Noël Wonderland</strong>
+                <span>Interactive couture tree, crystal snowglobe, 24-door advent salon &amp; Santa's stationery</span>
+              </div>
+              <span class="gdf-arrow" aria-hidden="true">→</span>
+            </a>` : ""}
+          <div class="glam-drawer-body">${groupsHtml}</div>
+        </div>`;
+      document.body.appendChild(drawer);
+    }
+
+    const setOpen = (open) => {
+      drawer.classList.toggle("is-open", open);
+      drawer.setAttribute("aria-hidden", open ? "false" : "true");
+      nav.classList.toggle("open", open);
       btn.classList.toggle("open", open);
-      btn.setAttribute("aria-expanded", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.classList.toggle("drawer-open", open);
+    };
+
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(!drawer.classList.contains("is-open"));
     });
 
-    // Close when a nav link is clicked (mobile UX)
-    nav.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        nav.classList.remove("open");
-        btn.classList.remove("open");
-        btn.setAttribute("aria-expanded", "false");
-      });
+    const closeBtn = $(".glam-drawer-close", drawer);
+    if (closeBtn) closeBtn.addEventListener("click", () => setOpen(false));
+
+    drawer.addEventListener("click", (e) => {
+      if (e.target.closest("[data-close]") || e.target.closest("a")) setOpen(false);
     });
 
-    // Close on outside click
-    document.addEventListener("click", (e) => {
-      if (!header.contains(e.target)) {
-        nav.classList.remove("open");
-        btn.classList.remove("open");
-        btn.setAttribute("aria-expanded", "false");
-      }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawer.classList.contains("is-open")) setOpen(false);
     });
+
+    // Expose clean programmatic toggle for mobile bottom tab bar "More"
+    window.DiaryMagic.toggleMenu = (force) => setOpen(typeof force === "boolean" ? force : !drawer.classList.contains("is-open"));
   }
 
   /* ===================================================================
@@ -1139,6 +1251,7 @@
   // Golden radial glow emanating from bottom-center
   function initStarBurst() {
     if (reducedMotion) return;
+    if (/christmas/.test(location.pathname)) return;
     if (!/story|index|^\//.test(location.pathname)) return;
 
     var canvas = document.createElement("canvas");

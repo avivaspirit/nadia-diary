@@ -109,9 +109,8 @@
 
     grid.innerHTML = letters.map(letter => {
       const photosHtml = (letter.photos || []).map((photo, i) => `
-        <figure class="polaroid" data-photo-index="${i}" style="--tilt:${i % 2 === 0 ? -3 : 3}deg; margin:0;">
+        <figure class="polaroid" data-photo-index="${i}" style="--tilt:${i % 2 === 0 ? -2 : 2}deg; margin:0;">
           <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || "")}" loading="lazy" decoding="async" />
-          ${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ""}
         </figure>`).join("");
 
       return `
@@ -175,9 +174,8 @@
     const render = () => {
       const shown = photos.slice(0, shownCount);
       wall.innerHTML = shown.map((photo, i) => `
-      <figure class="polaroid" style="--tilt:${(i % 2 === 0 ? -1 : 1) * (2 + (i % 3))}deg;">
+      <figure class="polaroid" style="--tilt:${(i % 2 === 0 ? -1 : 1) * (1.2 + (i % 2))}deg;">
         <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || "Us together")}" loading="lazy" decoding="async" />
-        ${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ""}
       </figure>`).join("");
 
       const more = $("#annivMoreBtn");
@@ -194,22 +192,21 @@
         count += 12;
         const shown = photos.slice(0, count);
         wall.innerHTML = shown.map((photo, i) => `
-        <figure class="polaroid" style="--tilt:${(i % 2 === 0 ? -1 : 1) * (2 + (i % 3))}deg;">
+        <figure class="polaroid" style="--tilt:${(i % 2 === 0 ? -1 : 1) * (1.2 + (i % 2))}deg;">
           <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || "Us together")}" loading="lazy" decoding="async" />
-          ${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ""}
         </figure>`).join("");
         if (count >= photos.length) moreBtn.style.display = "none";
       });
     }
 
     /* tap to open lightbox — delegate on wall */
+    const lbItems = photos.map((p) => ({ src: p.src, alt: p.alt || "Us together", caption: "" }));
     wall.addEventListener("click", (ev) => {
       const fig = ev.target.closest("figure.polaroid");
       if (!fig) return;
       const idx = Array.prototype.indexOf.call(wall.querySelectorAll("figure.polaroid"), fig);
-      const photo = photos[idx];
-      if (photo && window.DiaryMagic && window.DiaryMagic.lightbox) {
-        window.DiaryMagic.lightbox(photo.src, photo.alt || "");
+      if (photos[idx] && window.DiaryMagic && window.DiaryMagic.lightbox) {
+        window.DiaryMagic.lightbox.open(lbItems, idx);
       }
     });
   }

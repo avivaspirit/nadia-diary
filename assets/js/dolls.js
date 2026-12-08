@@ -91,7 +91,6 @@
     const heroFig = el("figure", "hero-photo-reveal");
     heroFig.innerHTML = `
       <img src="${escapeHtml(dd.heroPhoto.src)}" alt="${escapeHtml(dd.heroPhoto.alt || "")}" loading="eager" decoding="async" />
-      <figcaption>${escapeHtml(dd.heroPhoto.caption || "")}</figcaption>
     `;
     heroHost.appendChild(heroFig);
   }

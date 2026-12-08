@@ -33,7 +33,9 @@
     "nadia_fav_foods",                    // Happy Meal
     "nadia_photo_overrides",              // Photo edit mode
     "nadiaGameBest",                      // Play & Movies
-    "nadiaMovieHistory"
+    "nadiaMovieHistory",
+    "nadiaXmasTreeV2", "nadiaXmasPrefs", "nadiaXmasGlobePhoto",
+    "nadiaXmasAdvent", "nadiaXmasGift", "nadiaXmasWishlist"
   ];
 
   function safeParse(raw, fallback) {

@@ -8,21 +8,22 @@
     <link rel="manifest" href="./manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Caveat:wght@500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/css/diary.css?v=20261208f" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Caveat:wght@500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./assets/css/diary.css?v=20261208g" />
   </head>
   <body>
     <header class="site-header">
       <a class="brand" href="./index.html" id="siteTitle">Nadia's Diary 🎀</a>
       <nav aria-label="Main navigation">
         <a aria-current="page" href="./index.html">Dianeyy 🐰</a>
+        <a href="./christmas.html">Christmas 🎄</a>
         <a href="./collection.html">Nadia's Dolls 🧸</a>
-<a href="./birthday.html">Happy Birthday 🎂</a>
+        <a href="./birthday.html">Happy Birthday 🎂</a>
         <a href="./anniversary.html">Anniversary 💗</a>
         <a href="./story.html">Our Story 💑</a>
         <a href="./gallery.html">Gallery 📸</a>
         <a href="./garden.html">Garden 🌿</a>
-        <a href="./games.html">Play & Movies 🎮</a>
+        <a href="./games.html">Play &amp; Movies 🎮</a>
         <a href="./wish.html">Wish 🌠</a>
         <a href="./closet.html">Closet 👗</a>
         <a href="./meal.html">Happy Meal 🍽️</a>
@@ -45,14 +46,13 @@
         <div data-parallax="0.05">
           <figure class="washi-frame" id="heroFrame" style="margin:0;">
             <img id="heroPhoto" alt="" />
-            <figcaption class="washi-caption" id="heroCaption"></figcaption>
           </figure>
         </div>
       </section>
 
       <div class="scroll-hint" aria-hidden="true">
         <span>⌄</span>
-        her little world
+        her world
       </div>
 
       <!-- ============================== bio =============================== -->
@@ -64,7 +64,6 @@
         <div class="bio-card reveal reveal-scale">
           <div class="bio-photo-wrap">
             <img id="bioPhoto" alt="" />
-            <span class="bio-photo-caption" id="bioPhotoCaption"></span>
           </div>
           <p id="bioText"></p>
         </div>
@@ -83,7 +82,6 @@
           <div data-parallax="0.04">
             <figure class="washi-frame reveal reveal-scale" id="notesFeature" style="margin:0;">
               <img id="notesFeaturePhoto" alt="" />
-              <figcaption class="washi-caption" id="notesFeatureCaption"></figcaption>
             </figure>
           </div>
         </div>
@@ -105,22 +103,95 @@
           <p class="eyebrow" id="loveJarEyebrow"></p>
           <h2 id="loveJarTitle"></h2>
           <div class="love-jar" id="loveJar">
-            <svg class="love-jar-svg" viewBox="0 0 200 260" aria-hidden="true">
-              <!-- lid -->
-              <ellipse cx="100" cy="40" rx="60" ry="14" fill="#e58aa0" />
-              <rect x="40" y="32" width="120" height="16" rx="4" fill="#d96a86" />
-              <!-- jar body -->
-              <path d="M 44 48 Q 44 52 48 52 L 152 52 Q 156 52 156 48 L 156 220 Q 156 245 130 245 L 70 245 Q 44 245 44 220 Z"
-                fill="rgba(255,255,255,0.45)" stroke="#e58aa0" stroke-width="2.5" />
-              <!-- jar shine -->
-              <path d="M 60 60 Q 56 80 56 120 L 56 200" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round" />
-              <!-- folded papers inside -->
-              <rect x="68" y="70" width="64" height="10" rx="3" fill="#f6c8d6" transform="rotate(-8 100 75)" opacity="0.7" />
-              <rect x="66" y="88" width="68" height="10" rx="3" fill="#f3ddb9" transform="rotate(5 100 93)" opacity="0.7" />
-              <rect x="70" y="106" width="60" height="10" rx="3" fill="#ddeee6" transform="rotate(-3 100 111)" opacity="0.7" />
-              <rect x="67" y="124" width="66" height="10" rx="3" fill="#e8e2f6" transform="rotate(7 100 129)" opacity="0.7" />
-              <rect x="69" y="142" width="62" height="10" rx="3" fill="#f6c8d6" transform="rotate(-5 100 147)" opacity="0.7" />
-              <rect x="65" y="160" width="70" height="10" rx="3" fill="#f3ddb9" transform="rotate(4 100 165)" opacity="0.7" />
+            <svg class="love-jar-svg" viewBox="0 0 240 300" aria-hidden="true">
+              <defs>
+                <radialGradient id="ljAura" cx="50%" cy="52%" r="48%">
+                  <stop offset="0%" stop-color="#f7e0b5" stop-opacity="0.72" />
+                  <stop offset="55%" stop-color="#f3c5d4" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#f3c5d4" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="ljGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+                  <stop offset="45%" stop-color="#fff4f7" stop-opacity="0.46" />
+                  <stop offset="100%" stop-color="#f8dce5" stop-opacity="0.62" />
+                </linearGradient>
+                <linearGradient id="ljGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#b88440" />
+                  <stop offset="32%" stop-color="#f5dfae" />
+                  <stop offset="68%" stop-color="#d4a059" />
+                  <stop offset="100%" stop-color="#9e6d30" />
+                </linearGradient>
+                <linearGradient id="ljRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e88ba5" />
+                  <stop offset="55%" stop-color="#b84a69" />
+                  <stop offset="100%" stop-color="#8b314b" />
+                </linearGradient>
+                <linearGradient id="ljScroll1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fffaf0" />
+                  <stop offset="100%" stop-color="#f3d8ab" />
+                </linearGradient>
+                <linearGradient id="ljScroll2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4f7" />
+                  <stop offset="100%" stop-color="#f4bfd0" />
+                </linearGradient>
+              </defs>
+              <!-- Soft aura & ground shadow -->
+              <circle cx="120" cy="175" r="108" fill="url(#ljAura)" />
+              <ellipse cx="120" cy="278" rx="68" ry="10" fill="rgba(139, 53, 80, 0.14)" />
+              <!-- Crystal finial knob & brushed gold cap -->
+              <circle cx="120" cy="26" r="11" fill="url(#ljGold)" />
+              <circle cx="116" cy="22" r="3.5" fill="#fffdf8" opacity="0.8" />
+              <rect x="72" y="34" width="96" height="14" rx="7" fill="url(#ljGold)" />
+              <rect x="66" y="45" width="108" height="16" rx="6" fill="url(#ljGold)" />
+              <line x1="74" y1="50" x2="166" y2="50" stroke="#fff7e2" stroke-width="1.4" opacity="0.65" />
+              <!-- Apothecary glass neck & sculpted body -->
+              <path d="M 78 61 L 78 78 Q 78 92 58 106 Q 42 118 42 146 L 42 232 Q 42 272 84 272 L 156 272 Q 198 272 198 232 L 198 146 Q 198 118 182 106 Q 162 92 162 78 L 162 61 Z"
+                fill="url(#ljGlass)" stroke="url(#ljGold)" stroke-width="2.2" />
+              <!-- Rolled parchment love scrolls nestled inside -->
+              <g opacity="0.92">
+                <g transform="translate(88 236) rotate(-14)">
+                  <rect x="-32" y="-8" width="64" height="16" rx="8" fill="url(#ljScroll1)" stroke="#d9b277" stroke-width="0.9" />
+                  <rect x="-3" y="-8" width="6" height="16" fill="#c76480" opacity="0.78" />
+                </g>
+                <g transform="translate(148 238) rotate(12)">
+                  <rect x="-30" y="-8" width="60" height="16" rx="8" fill="url(#ljScroll2)" stroke="#de99ae" stroke-width="0.9" />
+                  <rect x="-3" y="-8" width="6" height="16" fill="#c99a56" opacity="0.82" />
+                </g>
+                <g transform="translate(116 214) rotate(5)">
+                  <rect x="-34" y="-8" width="68" height="16" rx="8" fill="url(#ljScroll1)" stroke="#d9b277" stroke-width="0.9" />
+                  <rect x="-3" y="-8" width="6" height="16" fill="#c76480" opacity="0.78" />
+                </g>
+                <g transform="translate(92 188) rotate(-22)">
+                  <rect x="-30" y="-7.5" width="60" height="15" rx="7.5" fill="url(#ljScroll2)" stroke="#de99ae" stroke-width="0.9" />
+                  <rect x="-3" y="-7.5" width="6" height="15" fill="#c99a56" opacity="0.82" />
+                </g>
+                <g transform="translate(148 190) rotate(19)">
+                  <rect x="-30" y="-7.5" width="60" height="15" rx="7.5" fill="url(#ljScroll1)" stroke="#d9b277" stroke-width="0.9" />
+                  <rect x="-3" y="-7.5" width="6" height="15" fill="#c76480" opacity="0.78" />
+                </g>
+                <g transform="translate(120 162) rotate(-7)">
+                  <rect x="-32" y="-7.5" width="64" height="15" rx="7.5" fill="url(#ljScroll2)" stroke="#de99ae" stroke-width="0.9" />
+                  <rect x="-3" y="-7.5" width="6" height="15" fill="#c99a56" opacity="0.82" />
+                </g>
+              </g>
+              <!-- Floating golden starlight dust inside jar -->
+              <g fill="#f5d48c">
+                <path d="M84 128 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" opacity="0.85" />
+                <path d="M158 136 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" opacity="0.8" />
+                <circle cx="122" cy="122" r="2.2" opacity="0.75" />
+                <circle cx="105" cy="144" r="1.8" opacity="0.65" />
+                <circle cx="144" cy="156" r="2" opacity="0.7" />
+              </g>
+              <!-- Glass curved specular reflections -->
+              <path d="M 60 124 Q 54 150 54 226 Q 54 246 72 256" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.68" />
+              <path d="M 182 132 Q 186 158 186 218" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.45" />
+              <!-- Silk rose ribbon & bow tied at neck -->
+              <rect x="74" y="72" width="92" height="10" rx="5" fill="url(#ljRibbon)" />
+              <path d="M120 77 C104 60 80 64 88 78 C95 88 110 83 120 77 Z" fill="url(#ljRibbon)" />
+              <path d="M120 77 C136 60 160 64 152 78 C145 88 130 83 120 77 Z" fill="url(#ljRibbon)" />
+              <path d="M116 80 L104 106 L113 102 L120 82 Z" fill="url(#ljRibbon)" />
+              <path d="M124 80 L136 106 L127 102 L120 82 Z" fill="url(#ljRibbon)" />
+              <circle cx="120" cy="77" r="6" fill="#d4a059" stroke="#fff3d6" stroke-width="1.2" />
             </svg>
             <div class="jar-paper" id="loveJarNote" hidden></div>
           </div>
@@ -134,11 +205,11 @@
 
     <footer id="siteFooter"></footer>
 
-    <script src="./content/site-data.js?v=20261208f"></script>
-    <script src="./assets/js/magic.js?v=20261208f"></script>
-    <script src="./assets/js/store.js?v=20261208f"></script>
-    <script src="./assets/js/christmas.js?v=20261208f"></script>
-    <script src="./assets/js/home2.js?v=20261208f"></script>
-    <script src="./assets/js/home.js?v=20261208f"></script>
+    <script src="./content/site-data.js?v=20261208g"></script>
+    <script src="./assets/js/magic.js?v=20261208g"></script>
+    <script src="./assets/js/store.js?v=20261208g"></script>
+    <script src="./assets/js/christmas.js?v=20261208g"></script>
+    <script src="./assets/js/home2.js?v=20261208g"></script>
+    <script src="./assets/js/home.js?v=20261208g"></script>
   </body>
 </html>
