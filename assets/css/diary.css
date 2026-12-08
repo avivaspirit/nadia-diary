@@ -8449,3 +8449,99 @@ body.xmas-on .scroll-hint span::before { content: "❄"; font-size: 18px; }
   .xt-bulb, .xg-spark, .xmas-door.today, .xmas-gift:not(.is-open) svg { animation: none; }
   .xmas-snow { display: none; }
 }
+
+/* ==========================================================================
+   HOME EXTRAS (home2.js, Dec 2026) — letter of the day, throwback, dashboard, tab bar
+   ========================================================================== */
+/* ---------- daily section (letter + memory) right under the hero ---------- */
+.daily-section { padding: clamp(30px, 5vh, 56px) 0 10px; }
+.daily-grid {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 26px;
+  max-width: 1100px; margin: 0 auto; padding: 0 24px; align-items: stretch;
+}
+@media (max-width: 900px) { .daily-grid { grid-template-columns: 1fr; } }
+
+/* letter */
+.letter-card {
+  position: relative; display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit;
+  background: linear-gradient(180deg, #fffdf9, #fff7f1); border: 1.5px solid #f3d9e1; border-radius: 22px;
+  padding: 30px 26px 26px; box-shadow: var(--shadow-soft); min-height: 100%;
+  transition: transform 0.25s ease, box-shadow 0.25s ease; -webkit-tap-highlight-color: transparent;
+}
+.letter-card.is-sealed:hover { transform: translateY(-3px) rotate(-0.5deg); box-shadow: var(--shadow-lift); }
+.letter-washi {
+  position: absolute; top: -12px; left: 50%; width: 96px; height: 22px; transform: translateX(-50%) rotate(-3deg);
+  background: rgba(229, 138, 160, 0.55); border-left: 2px dashed rgba(255,255,255,0.7); border-right: 2px dashed rgba(255,255,255,0.7);
+  box-shadow: 0 2px 6px rgba(160, 74, 96, 0.15);
+}
+.letter-placeholder { cursor: default; }
+.letter-eyebrow { font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rose-deep); margin: 0 0 12px; }
+.letter-body { font-family: var(--font-hand); font-size: clamp(1.35rem, 2.2vw, 1.7rem); line-height: 1.45; color: var(--ink); margin: 0 0 14px; white-space: pre-wrap; }
+.letter-sign { font-family: var(--font-hand); font-size: 1.2rem; color: var(--rose-deep); margin: 0; text-align: right; }
+.letter-sealed { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px 0 6px; }
+.letter-envelope { font-size: 3rem; display: inline-block; animation: letterBob 2.6s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(160, 74, 96, 0.2)); }
+.letter-hint { font-family: var(--font-ui); font-size: 0.85rem; color: var(--muted); }
+@keyframes letterBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+.letter-card.is-open { cursor: default; }
+
+/* throwback memory */
+.daily-memory-host { background: linear-gradient(180deg, #fff9f3, #fff3f6); border: 1.5px solid #f3ddd1; border-radius: 22px; padding: 24px 24px 18px; box-shadow: var(--shadow-soft); }
+.daily-memory-host .eyebrow { margin: 0 0 4px; }
+.memory-title { font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.6rem); margin: 0 0 16px; color: var(--ink); }
+.memory-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.memory-polaroid { margin: 0; background: #fff; padding: 8px 8px 10px; box-shadow: 0 12px 28px rgba(70, 40, 47, 0.14); border-radius: 4px; position: relative; }
+.memory-polaroid::before { content: ""; position: absolute; top: -9px; left: 50%; width: 54px; height: 16px; transform: translateX(-50%) rotate(2deg); background: rgba(217, 168, 102, 0.5); }
+.tilt-l { transform: rotate(-1.6deg); }
+.tilt-r { transform: rotate(1.4deg); }
+.memory-polaroid:hover { transform: rotate(0) translateY(-3px); transition: transform 0.25s ease; }
+.memory-photo-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 3px; overflow: hidden; }
+.memory-photo-btn img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.memory-polaroid figcaption { font-family: var(--font-hand); font-size: 1.05rem; color: var(--ink-soft); text-align: center; margin-top: 8px; }
+.memory-sub { font-family: var(--font-ui); font-size: 0.78rem; color: var(--muted); text-align: center; margin: 14px 0 0; }
+
+/* dashboard */
+.dash-section { max-width: 1100px; margin: 0 auto; padding: 20px 24px 8px; }
+.dash-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash-stat {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: inherit;
+  background: var(--paper); border: 1.5px solid #f3d9e1; border-radius: 18px; padding: 16px 10px 14px; box-shadow: var(--shadow-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease; -webkit-tap-highlight-color: transparent; text-align: center;
+}
+.dash-stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.dash-emoji { font-size: 1.5rem; line-height: 1; }
+.dash-num { font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 1.8rem); font-weight: 700; color: var(--rose-deep); line-height: 1.1; display: flex; flex-direction: column; align-items: center; }
+.dash-num small { font-family: var(--font-ui); font-size: 0.68rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.dash-label { font-family: var(--font-ui); font-size: 0.72rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+@media (max-width: 900px) { .dash-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .dash-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .dash-stat { padding: 14px 8px 12px; } }
+
+/* ---------- bottom tab bar (phones only) ---------- */
+.tabbar { display: none; }
+@media (max-width: 768px) {
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 990;
+    background: rgba(255, 253, 249, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid #f3d9e1; padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 24px rgba(160, 74, 96, 0.08);
+  }
+  .tabbar-item {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--muted);
+    font-family: var(--font-ui); font-size: 0.66rem; font-weight: 700; padding: 6px 2px; border: 0; background: transparent; border-radius: 12px;
+    -webkit-tap-highlight-color: transparent; cursor: pointer; transition: color 0.15s ease, transform 0.15s ease;
+  }
+  .tabbar-item:active { transform: scale(0.94); }
+  .tabbar-item.active { color: var(--rose-deep); }
+  .tabbar-item.active .tabbar-emoji { filter: drop-shadow(0 2px 6px rgba(229, 138, 160, 0.5)); }
+  .tabbar-emoji { font-size: 1.3rem; line-height: 1; }
+  /* keep content clear of the bar and lift floating buttons above it */
+  body.has-tabbar { padding-bottom: 76px; }
+  body.has-tabbar .music-toggle, body.has-tabbar .diary-backup-toggle { bottom: 84px; }
+  body.has-tabbar .diary-toast { bottom: 132px; }
+  body.has-tabbar .diary-backup-panel { bottom: 136px; max-height: calc(100vh - 160px); }
+  body.has-tabbar .photo-edit-toggle { bottom: 148px; }
+  /* keep the Christmas/garden panels above the bar too */
+  body.has-tabbar #pgEditorPanel, body.has-tabbar #plantPanel { bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter-envelope { animation: none; }
+  .letter-card, .memory-polaroid, .dash-stat, .tabbar-item { transition: none; }
+}
