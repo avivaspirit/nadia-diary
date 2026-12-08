@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Noël Wonderland ✦ | Nadia's Diary 🎀</title>
+    <title>Christmas Wonderland ✦ | Nadia's Diary 🎀</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Caveat:wght@500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/css/diary.css?v=20261208g" />
-    <link rel="stylesheet" href="./assets/css/christmas.css?v=20261208g" />
+    <link rel="stylesheet" href="./assets/css/diary.css?v=20261208h" />
+    <link rel="stylesheet" href="./assets/css/christmas.css?v=20261208h" />
   </head>
   <body class="page-christmas">
     <canvas id="noelSkyCanvas" class="noel-sky-canvas" aria-hidden="true"></canvas>
@@ -41,54 +41,48 @@
       <section class="noel-hero reveal">
         <div class="noel-crest" aria-hidden="true">
           <svg viewBox="0 0 64 64" fill="none">
-            <path d="M32 4L36.5 23.5L56 28L36.5 32.5L32 52L27.5 32.5L8 28L27.5 23.5L32 4Z" fill="url(#crestGold)" />
-            <circle cx="32" cy="28" r="4" fill="#fffaf0" />
+            <path d="M32 5L36.5 24L55 28.5L36.5 33L32 52L27.5 33L9 28.5L27.5 24L32 5Z" fill="url(#crestGold)" />
+            <circle cx="32" cy="28.5" r="4" fill="#fffdf9" />
             <defs>
-              <linearGradient id="crestGold" x1="8" y1="4" x2="56" y2="52">
-                <stop stop-color="#fff0c9" />
-                <stop offset="0.5" stop-color="#e3b667" />
-                <stop offset="1" stop-color="#b27d34" />
+              <linearGradient id="crestGold" x1="9" y1="5" x2="55" y2="52">
+                <stop stop-color="#f7d694" />
+                <stop offset="0.52" stop-color="#e593ab" />
+                <stop offset="1" stop-color="#c99449" />
               </linearGradient>
             </defs>
           </svg>
         </div>
-        <p class="noel-eyebrow">NOËL ATELIER · WINTER 2026</p>
-        <h1>A Velvet &amp; Gold <em>Christmas Wonderland</em></h1>
-        <p class="noel-lede">
-          Dress our spruce tree in crystal baubles and gilded photo lockets, swirl the keepsake snowglobe,
-          open 24 golden advent doors, and seal your holiday wishes.
-        </p>
+        <p class="noel-eyebrow">NOËL 2026 ✦</p>
+        <h1>Nadia's <em>Christmas Wonderland</em></h1>
 
         <div class="noel-countdown-bar" aria-label="Christmas countdown">
           <div class="nc-cell"><strong id="ncDays">--</strong><span>Days</span></div>
           <span class="nc-sep" aria-hidden="true">·</span>
-          <div class="nc-cell"><strong id="ncHours">--</strong><span>Hours</span></div>
+          <div class="nc-cell"><strong id="ncHours">--</strong><span>Hrs</span></div>
           <span class="nc-sep" aria-hidden="true">·</span>
-          <div class="nc-cell"><strong id="ncMins">--</strong><span>Minutes</span></div>
+          <div class="nc-cell"><strong id="ncMins">--</strong><span>Min</span></div>
           <span class="nc-sep" aria-hidden="true">·</span>
-          <div class="nc-cell"><strong id="ncSecs">--</strong><span>Seconds</span></div>
+          <div class="nc-cell"><strong id="ncSecs">--</strong><span>Sec</span></div>
         </div>
-        <p class="noel-countdown-sub" id="ncSubtitle">Until Christmas morning</p>
+        <p class="noel-countdown-sub" id="ncSubtitle">until Christmas Day ♡</p>
 
-        <div class="noel-ambience-bar" role="toolbar" aria-label="Holiday ambience controls">
+        <div class="noel-ambience-bar" role="toolbar" aria-label="Holiday ambience">
           <button type="button" class="noel-pill-btn is-active" id="toggleSnowBtn" aria-pressed="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17"/><circle cx="12" cy="12" r="2.2"/></svg>
-            <span id="snowBtnLabel">Snow: Gentle</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17"/><circle cx="12" cy="12" r="2.2"/></svg>
+            <span id="snowBtnLabel">Snow</span>
           </button>
           <button type="button" class="noel-pill-btn" id="toggleChimesBtn" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            <span id="chimesBtnLabel">Music Box: Off</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span id="chimesBtnLabel">Music Box</span>
           </button>
-          <a href="#treeAtelier" class="noel-pill-btn noel-pill-gold">Dress the Tree ↓</a>
+          <a href="#treeAtelier" class="noel-pill-btn noel-pill-gold">Decorate Tree ↓</a>
         </div>
       </section>
 
-      <!-- ===================== ACT I: COUTURE TREE ATELIER ===================== -->
-      <section class="noel-section noel-tree-atelier reveal" id="treeAtelier" aria-label="Couture Christmas Tree Atelier">
+      <!-- ===================== ACT I: COUTURE TREE ===================== -->
+      <section class="noel-section noel-tree-atelier reveal" id="treeAtelier" aria-label="Christmas Tree">
         <div class="noel-section-head">
-          <p class="noel-eyebrow">ACT I · THE TREE SALON</p>
-          <h2>Dress Our <em>Couture Spruce</em></h2>
-          <p>Choose an ornament or gilded photo locket, tap anywhere on the pine boughs to hang it, or drag to compose your masterpiece.</p>
+          <h2>Our <em>Christmas Tree</em> ✦</h2>
         </div>
 
         <div class="tree-studio-grid">
@@ -96,24 +90,24 @@
             <div class="tree-stage-topbar">
               <div class="tree-light-modes" id="treeLightModes" role="group" aria-label="Fairy light mode">
                 <button type="button" class="tlm-btn is-active" data-mode="champagne">Champagne</button>
-                <button type="button" class="tlm-btn" data-mode="rose">Rose Quartz</button>
-                <button type="button" class="tlm-btn" data-mode="frost">Winter Frost</button>
-                <button type="button" class="tlm-btn" data-mode="classic">Noël Classic</button>
+                <button type="button" class="tlm-btn" data-mode="rose">Rose</button>
+                <button type="button" class="tlm-btn" data-mode="frost">Frost</button>
+                <button type="button" class="tlm-btn" data-mode="classic">Classic</button>
               </div>
               <div class="tree-topper-modes" id="treeTopperModes" role="group" aria-label="Tree topper">
-                <button type="button" class="ttm-btn is-active" data-topper="star" title="Star of Noël">✦ Star</button>
-                <button type="button" class="ttm-btn" data-topper="bow" title="Velvet Couture Bow">Ribbon</button>
-                <button type="button" class="ttm-btn" data-topper="crown" title="Crystal Crown">Crown</button>
+                <button type="button" class="ttm-btn is-active" data-topper="star">✦ Star</button>
+                <button type="button" class="ttm-btn" data-topper="bow">Bow</button>
+                <button type="button" class="ttm-btn" data-topper="crown">Crown</button>
               </div>
             </div>
 
             <div class="tree-canvas-wrap" id="noelTreeStage"></div>
 
             <div class="tree-selected-bar" id="treeSelectedBar" hidden>
-              <span class="tsb-label" id="tsbLabel">Ornament selected</span>
+              <span class="tsb-label" id="tsbLabel">Selected</span>
               <div class="tsb-actions">
-                <button type="button" id="tsbSmaller" aria-label="Make smaller">−</button>
-                <button type="button" id="tsbLarger" aria-label="Make larger">+</button>
+                <button type="button" id="tsbSmaller" aria-label="Smaller">−</button>
+                <button type="button" id="tsbLarger" aria-label="Larger">+</button>
                 <button type="button" id="tsbRemove" class="tsb-danger">Remove</button>
               </div>
             </div>
@@ -122,40 +116,29 @@
           <aside class="tree-atelier-panel">
             <div class="tap-block">
               <div class="tap-header">
-                <h3>Ornament Tray</h3>
-                <span class="tap-count" id="treeOrnCount">0 / 32 hung</span>
+                <h3>Ornaments</h3>
+                <span class="tap-count" id="treeOrnCount">0 / 32</span>
               </div>
-              <p class="tap-hint">Tap an ornament below, then tap the pine boughs to place it.</p>
               <div class="noel-orn-tray" id="noelOrnTray"></div>
             </div>
 
-            <div class="tap-block tap-locket-block">
-              <h3>Gilded Photo Locket</h3>
-              <p class="tap-hint">Suspend any favorite photo from our album inside a brushed-gold frame on the tree.</p>
+            <div class="tap-block tap-actions-block">
               <button type="button" class="noel-action-btn noel-action-locket" id="hangLocketBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9.5 3h5"/><circle cx="12" cy="13" r="2.5"/></svg>
-                <span>Choose Photo Locket</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9.5 3h5"/><circle cx="12" cy="13" r="2.5"/></svg>
+                <span>Hang Photo Locket</span>
               </button>
-            </div>
-
-            <div class="tap-block tap-curated-block">
-              <h3>Atelier Presets</h3>
-              <div class="tap-btn-stack">
-                <button type="button" class="noel-action-btn noel-action-gold" id="autoStyleTreeBtn">
-                  <span>Auto-Style Glam Tree ✦</span>
-                </button>
-                <button type="button" class="noel-action-btn" id="saveTreePostcardBtn">
-                  <span>Save Tree Postcard</span>
-                </button>
-                <button type="button" class="noel-action-btn noel-action-subtle" id="clearTreeBtn">
-                  <span>Clear All Ornaments</span>
-                </button>
+              <button type="button" class="noel-action-btn noel-action-gold" id="autoStyleTreeBtn">
+                <span>Auto-Style Glam ✦</span>
+              </button>
+              <div class="tap-btn-row">
+                <button type="button" class="noel-action-btn" id="saveTreePostcardBtn">Save PNG</button>
+                <button type="button" class="noel-action-btn noel-action-subtle" id="clearTreeBtn">Clear</button>
               </div>
               <div class="tree-confirm-bar" id="treeConfirmBar" hidden>
-                <span>Take every ornament off the tree?</span>
+                <span>Clear all ornaments?</span>
                 <div class="tcb-btns">
-                  <button type="button" id="treeConfirmYes" class="tcb-yes">Yes, clear</button>
-                  <button type="button" id="treeConfirmNo" class="tcb-no">Keep them</button>
+                  <button type="button" id="treeConfirmYes" class="tcb-yes">Yes</button>
+                  <button type="button" id="treeConfirmNo" class="tcb-no">Keep</button>
                 </div>
               </div>
             </div>
@@ -164,24 +147,20 @@
       </section>
 
       <!-- ===================== ACT II: CRYSTAL SNOWGLOBE ===================== -->
-      <section class="noel-section noel-globe-section reveal" id="snowglobeSalon" aria-label="Interactive Crystal Snowglobe">
+      <section class="noel-section noel-globe-section reveal" id="snowglobeSalon" aria-label="Crystal Snowglobe">
         <div class="noel-globe-layout">
           <div class="noel-globe-copy">
-            <p class="noel-eyebrow">ACT II · CRYSTAL KEEPSAKE</p>
-            <h2>Swirl Our <em>Crystal Snowglobe</em></h2>
-            <p>
-              Drag your finger across the glass dome or tap swirl to whip up shimmering gold leaf and
-              snowflakes around a cherished photo.
-            </p>
+            <p class="noel-eyebrow">SNOWGLOBE ✦</p>
+            <h2>Swirl &amp; <em>Make It Snow</em></h2>
             <div class="noel-globe-actions">
-              <button type="button" class="noel-action-btn noel-action-gold" id="shakeGlobeBtn">Swirl Snowglobe ✦</button>
-              <button type="button" class="noel-action-btn" id="swapGlobePhotoBtn">Change Photo Inside</button>
+              <button type="button" class="noel-action-btn noel-action-gold" id="shakeGlobeBtn">Swirl ✦</button>
+              <button type="button" class="noel-action-btn" id="swapGlobePhotoBtn">Change Photo</button>
             </div>
           </div>
 
           <div class="noel-globe-stage">
             <div class="snowglobe-rig" id="snowglobeRig">
-              <div class="snowglobe-dome" id="snowglobeDome" role="button" tabindex="0" aria-label="Swirl the crystal snowglobe">
+              <div class="snowglobe-dome" id="snowglobeDome" role="button" tabindex="0" aria-label="Swirl snowglobe">
                 <img class="snowglobe-photo" id="snowglobePhoto" alt="Memory inside snowglobe" />
                 <canvas class="snowglobe-canvas" id="snowglobeCanvas" width="360" height="360"></canvas>
                 <div class="snowglobe-glass-glare" aria-hidden="true"></div>
@@ -197,15 +176,14 @@
         </div>
       </section>
 
-      <!-- ===================== ACT III: 24-DOOR ADVENT COFFRET ===================== -->
-      <section class="noel-section noel-advent-section reveal" id="adventSalon" aria-label="24-Door Noël Advent Salon">
+      <!-- ===================== ACT III: 24-DOOR ADVENT ===================== -->
+      <section class="noel-section noel-advent-section reveal" id="adventSalon" aria-label="Advent Calendar">
         <div class="noel-section-head">
-          <p class="noel-eyebrow">ACT III · THE ADVENT COFFRET</p>
-          <h2>24 Gilded <em>December Doors</em></h2>
-          <p id="noelAdventSub">One keepsake memory and festive ritual behind every door.</p>
-          <div class="advent-controls">
+          <h2>24 Days of <em>Advent</em> ✦</h2>
+          <div class="advent-meta-row">
+            <span class="advent-sub-pill" id="noelAdventSub">December</span>
             <button type="button" class="noel-pill-btn" id="adventPreviewToggle" aria-pressed="false">
-              <span id="adventPreviewLabel">Unlock All Doors (Preview)</span>
+              <span id="adventPreviewLabel">Preview All</span>
             </button>
           </div>
         </div>
@@ -214,13 +192,11 @@
         </div>
       </section>
 
-      <!-- ===================== ACT IV: SATIN GIFT & SANTA'S STATIONERY ===================== -->
-      <section class="noel-section noel-finale-section reveal" id="giftAndWish" aria-label="Christmas Gift and Wishlist">
+      <!-- ===================== ACT IV: GIFT & WISHLIST ===================== -->
+      <section class="noel-section noel-finale-section reveal" id="giftAndWish" aria-label="Gift and Wishlist">
         <div class="noel-finale-grid">
           <article class="noel-velvet-card noel-gift-card">
-            <p class="noel-eyebrow">ACT IV · UNDER THE TREE</p>
-            <h3>A Satin Present for You</h3>
-            <p class="nvc-sub" id="noelGiftSub">Wrapped in rosewood velvet &amp; champagne silk.</p>
+            <h3>Your Present ✦</h3>
             <div class="noel-gift-stage" id="noelGiftStage"></div>
             <div class="noel-gift-footer">
               <button type="button" class="noel-pill-btn" id="giftSneakPeekBtn">Sneak Peek ✦</button>
@@ -228,14 +204,12 @@
           </article>
 
           <article class="noel-stationery-card">
-            <div class="stationery-crest" aria-hidden="true">✦</div>
-            <p class="stationery-eyebrow">PRIVATE DISPATCH · NORTH POLE</p>
-            <h3>Santa's Wish Stationery</h3>
-            <p class="stationery-sub">Write everything you're dreaming of this winter — it seals straight into your list and flies to Santa's helper.</p>
+            <p class="stationery-eyebrow">SANTA'S LIST ✦</p>
+            <h3>Christmas Wishes</h3>
             <ul class="noel-wish-list" id="noelWishList"></ul>
             <form class="noel-wish-form" id="noelWishForm">
-              <input type="text" id="noelWishInput" maxlength="120" placeholder="Write a Christmas wish…" autocomplete="off" />
-              <button type="submit" class="noel-wax-btn">Seal &amp; Send ✦</button>
+              <input type="text" id="noelWishInput" maxlength="120" placeholder="Make a wish…" autocomplete="off" />
+              <button type="submit" class="noel-wax-btn">Send ✦</button>
             </form>
             <p class="noel-wish-status" id="noelWishStatus" hidden></p>
           </article>
@@ -245,10 +219,10 @@
 
     <footer id="siteFooter"></footer>
 
-    <script src="./content/site-data.js?v=20261208g"></script>
-    <script src="./assets/js/magic.js?v=20261208g"></script>
-    <script src="./assets/js/store.js?v=20261208g"></script>
-    <script src="./assets/js/home2.js?v=20261208g"></script>
-    <script src="./assets/js/christmas-page.js?v=20261208g"></script>
+    <script src="./content/site-data.js?v=20261208h"></script>
+    <script src="./assets/js/magic.js?v=20261208h"></script>
+    <script src="./assets/js/store.js?v=20261208h"></script>
+    <script src="./assets/js/home2.js?v=20261208h"></script>
+    <script src="./assets/js/christmas-page.js?v=20261208h"></script>
   </body>
 </html>

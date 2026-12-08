@@ -126,8 +126,8 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.strokeStyle = `rgba(255, 250, 240, ${alpha})`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(214, 150, 170, ${alpha * 0.72})`;
+      ctx.lineWidth = 1.1;
       ctx.lineCap = "round";
       for (let i = 0; i < 6; i++) {
         ctx.rotate(Math.PI / 3);
@@ -192,11 +192,14 @@
           if (f.crystal) {
             drawCrystal(f.x, f.y, f.r, f.rot, f.a);
           } else {
-            ctx.globalAlpha = f.a;
-            ctx.fillStyle = "#fffdf8";
+            ctx.globalAlpha = f.a * 0.9;
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "rgba(217, 109, 140, 0.25)";
+            ctx.shadowBlur = 4;
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.arc(f.x, f.y, f.r + 0.5, 0, Math.PI * 2);
             ctx.fill();
+            ctx.shadowBlur = 0;
           }
         }
         // 3. Golden stardust
@@ -206,7 +209,7 @@
           if (d.y > H + 10) { d.y = -10; d.x = Math.random() * W; }
           const tw = 0.35 + 0.65 * Math.abs(Math.sin(d.ph));
           ctx.globalAlpha = d.a * tw;
-          ctx.fillStyle = "#f6dca0";
+          ctx.fillStyle = "#dfa754";
           ctx.beginPath();
           ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
           ctx.fill();
@@ -221,7 +224,7 @@
     const label = $("#snowBtnLabel");
     if (btn && label) {
       const sync = () => {
-        const names = ["Snow: Off", "Snow: Gentle", "Snow: Blizzard"];
+        const names = ["Snow: Off", "Snow", "Blizzard"];
         label.textContent = names[snowLevel];
         btn.classList.toggle("is-active", snowLevel > 0);
         btn.setAttribute("aria-pressed", snowLevel > 0 ? "true" : "false");
@@ -307,7 +310,7 @@
       playing = !playing;
       btn.classList.toggle("is-active", playing);
       btn.setAttribute("aria-pressed", playing ? "true" : "false");
-      label.textContent = playing ? "Music Box: Playing" : "Music Box: Off";
+      label.textContent = playing ? "Playing ♪" : "Music Box";
       clearTimeout(timer);
       if (playing) scheduleNext();
     });
@@ -777,7 +780,7 @@
     treeItems.forEach((it) => layer.appendChild(createOrnElement(it)));
 
     const countEl = $("#treeOrnCount");
-    if (countEl) countEl.textContent = `${treeItems.length} / 32 hung`;
+    if (countEl) countEl.textContent = `${treeItems.length} / 32`;
     syncSelectedBar();
 
     const toSvgPt = (e) => {
@@ -897,7 +900,7 @@
         <div class="noel-modal-card noel-modal-wide">
           <button type="button" class="noel-modal-close" aria-label="Close">✕</button>
           <p class="noel-eyebrow">NADIA'S ALBUM</p>
-          <h3 style="font-family:var(--font-editorial);font-size:1.8rem;margin:0;color:#fffaf0;">${escapeHtml(title)}</h3>
+          <h3 style="font-family:var(--font-editorial);font-size:1.75rem;margin:0;color:var(--noel-ink);">${escapeHtml(title)}</h3>
           <div class="nm-picker-grid">
             ${list.map((p, i) => `<button type="button" data-i="${i}" aria-label="Choose photo"><img src="${escapeHtml(p.src)}" alt="" loading="lazy"/></button>`).join("")}
           </div>
@@ -933,16 +936,16 @@
       c.height = 1220;
       const ctx = c.getContext("2d");
       const bg = ctx.createLinearGradient(0, 0, 0, c.height);
-      bg.addColorStop(0, "#091712");
-      bg.addColorStop(0.55, "#170e16");
-      bg.addColorStop(1, "#25111a");
+      bg.addColorStop(0, "#fffbf8");
+      bg.addColorStop(0.55, "#fdf0f4");
+      bg.addColorStop(1, "#fbf3ea");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = "rgba(229,190,117,0.45)";
+      ctx.strokeStyle = "rgba(201,148,73,0.48)";
       ctx.lineWidth = 3;
       ctx.strokeRect(28, 28, c.width - 56, c.height - 56);
       ctx.drawImage(img, 0, 50, 960, 1120);
-      ctx.fillStyle = "#fae3b2";
+      ctx.fillStyle = "#9c3a57";
       ctx.font = "italic 600 40px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillText("Nadia's Diary · Noël 2026", c.width / 2, 1168);
@@ -1255,8 +1258,8 @@
     const sub = $("#noelAdventSub");
     if (sub) {
       sub.textContent = previewAllDoors
-        ? `Preview mode — all 24 gilded doors unlocked · ${openedDoors.length} opened`
-        : `December ${Math.min(todayDay, 25)} · ${openedDoors.length} of 24 doors opened`;
+        ? `All 24 unlocked · ${openedDoors.length} opened`
+        : `Dec ${Math.min(todayDay, 25)} · ${openedDoors.length} / 24 opened`;
     }
 
     grid.innerHTML = "";
@@ -1324,7 +1327,7 @@
     const sync = () => {
       btn.classList.toggle("is-active", previewAllDoors);
       btn.setAttribute("aria-pressed", previewAllDoors ? "true" : "false");
-      lbl.textContent = previewAllDoors ? "Preview Mode: All 24 Unlocked" : "Unlock All Doors (Preview)";
+      lbl.textContent = previewAllDoors ? "All 24 Open ✦" : "Preview All";
     };
     sync();
     btn.addEventListener("click", () => {
@@ -1430,7 +1433,7 @@
               `<li><span>${escapeHtml(w.text)}</span><button type="button" data-del="${i}" aria-label="Remove wish">✕</button></li>`
           )
           .join("")
-      : `<li class="nwl-empty">Your holiday stationery is waiting for its first wish…</li>`;
+      : `<li class="nwl-empty">Add your first wish ✨</li>`;
     $$("[data-del]", ul).forEach((b) =>
       b.addEventListener("click", () => {
         wishes.splice(Number(b.dataset.del), 1);

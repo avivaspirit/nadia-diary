@@ -818,9 +818,9 @@
           ${xmasItem ? `
             <a class="glam-drawer-feature${xmasItem.isCurrent ? " is-active" : ""}" href="${escapeHtml(xmasItem.href)}">
               <div class="gdf-copy">
-                <span class="gdf-eyebrow">SEASONAL EDITION ✦</span>
-                <strong>Noël Wonderland</strong>
-                <span>Interactive couture tree, crystal snowglobe, 24-door advent salon &amp; Santa's stationery</span>
+                <span class="gdf-eyebrow">NOËL 2026 ✦</span>
+                <strong>Christmas Wonderland</strong>
+                <span>Tree · Snowglobe · Advent · Wishes</span>
               </div>
               <span class="gdf-arrow" aria-hidden="true">→</span>
             </a>` : ""}
